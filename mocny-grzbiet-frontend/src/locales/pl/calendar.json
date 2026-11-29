@@ -66,6 +66,7 @@
     "setTime": "Ustaw godzinę",
     "startTime": "Od",
     "endTime": "Do",
+    "endAfterStart": "Godzina zakończenia musi być późniejsza niż rozpoczęcia.",
     "repeatWeekly": "Powtarzaj co tydzień",
     "repeatUntil": "Do dnia (włącznie)",
     "repeatUntilRequired": "Wybierz, do którego dnia powtarzać.",

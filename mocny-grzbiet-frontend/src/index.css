@@ -67,6 +67,14 @@
   }
 }
 
+/* The time picker's columns scroll, but a scrollbar inside a three-row wheel is only noise. */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Small spaced-out label above a headline ("Trener personalny", "01"). */
 @utility kicker {
   font-family: var(--font-sans);

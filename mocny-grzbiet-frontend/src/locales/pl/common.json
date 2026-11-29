@@ -109,5 +109,9 @@
     "title": "Nie ma takiej strony",
     "description": "Adres jest nieprawidłowy albo strona została usunięta. Sprawdź, czy link jest kompletny — albo wróć na stronę główną.",
     "home": "Strona główna"
+  },
+  "timePicker": {
+    "hour": "godzina",
+    "minute": "minuty"
   }
 }

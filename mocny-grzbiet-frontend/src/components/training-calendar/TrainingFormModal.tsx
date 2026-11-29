@@ -10,6 +10,8 @@ import { TemplatePickerModal } from './TemplatePickerModal'
 import { addMonths, format, parseISO } from 'date-fns'
 import { addDaysIso, formatLongDate } from '../../utils/calendarRange'
 import { DateInput } from '../ui/DateInput'
+import { TimeScrollPicker } from '../ui/TimeScrollPicker'
+import { addMinutes, timeToMinutes } from '../../utils/timeOfDay'
 import type { AttachmentKind, CreateTrainingBody, PersonalTraining, TrainingKind, TrainingTemplate } from '../../types'
 import { inputClass, textareaClass } from '../../utils/fieldClass'
 import type { PartnerCandidate } from './adapter'
@@ -20,6 +22,15 @@ const MAX_MATERIALS = 3
 /** Mirrors the DB CHECK: below the first is nobody's day, above the second is a slipped digit. */
 const MIN_CALORIES = 500
 const MAX_CALORIES = 10000
+
+/** A new end time sits this far after the start; moving the start keeps whatever length was set. */
+const DEFAULT_DURATION_MIN = 60
+
+/**
+ * The last end time TimeScrollPicker can show: it steps by 5 minutes, and 23:59 would round to a
+ * minute of 60 that its column does not have.
+ */
+const LATEST_END = 23 * 60 + 55
 
 /** The description column's limit, mirrored by the textarea's maxLength. */
 const MAX_DESCRIPTION = 2000
@@ -73,7 +84,18 @@ export function TrainingFormModal({
   const [partnerIds, setPartnerIds] = useState<string[]>([])
   const offerPartners = !training && !isTask && (partnerOptions?.length ?? 0) > 0
   const [startTime, setStartTime] = useState(training?.startTime?.slice(0, 5) ?? '17:00')
-  const [endTime, setEndTime] = useState(training?.endTime?.slice(0, 5) ?? '')
+  // Always set: a wheel cannot show "no end". A training saved earlier without one gets the default
+  // length the first time it is edited, which is the only moment anyone looks at that field.
+  const [endTime, setEndTime] = useState(
+    () => training?.endTime?.slice(0, 5) ?? addMinutes(startTime, DEFAULT_DURATION_MIN, LATEST_END))
+
+  // The end moves with the start, keeping the length — spinning the start from 17:00 to 19:00 must
+  // not leave a 19:00–18:00 training behind to be refused on save.
+  const changeStartTime = (next: string) => {
+    const length = timeToMinutes(endTime) - timeToMinutes(startTime)
+    setStartTime(next)
+    setEndTime(addMinutes(next, length > 0 ? length : DEFAULT_DURATION_MIN, LATEST_END))
+  }
   const [error, setError] = useState<string | null>(null)
   const [conflict, setConflict] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -118,6 +140,12 @@ export function TrainingFormModal({
       return
     }
 
+    // Also checked by the server; here the message lands next to the clocks before anything is sent.
+    if (timed && timeToMinutes(endTime) <= timeToMinutes(startTime)) {
+      setError(t('form.endAfterStart'))
+      return
+    }
+
     // A cleared date field would reach the server as an empty string and come back as a generic 400.
     if (offerRepeat && repeat && !repeatUntil) {
       setError(t('form.repeatUntilRequired'))
@@ -142,7 +170,7 @@ export function TrainingFormModal({
         description: description.trim() || null,
         targetCalories: isTask ? parsedCalories : null,
         startTime: timed ? startTime : null,
-        endTime: timed && endTime ? endTime : null,
+        endTime: timed ? endTime : null,
         // Always explicit from this form: the user saw the list and either kept or changed it.
         attachments: materials.map(m => ({
           kind: m.kind, label: m.label, url: m.url, videoId: m.videoId,
@@ -269,21 +297,12 @@ export function TrainingFormModal({
             {t('form.setTime')}
           </label>
           {timed && (
-            <div className="flex items-center gap-3">
-              <div>
-                <label htmlFor="training-start" className="block text-xs text-surface-400 mb-1">
-                  {t('form.startTime')}
-                </label>
-                <input id="training-start" type="time" className={inputClass}
-                  value={startTime} onChange={e => setStartTime(e.target.value)} />
-              </div>
-              <div>
-                <label htmlFor="training-end" className="block text-xs text-surface-400 mb-1">
-                  {t('form.endTime')}
-                </label>
-                <input id="training-end" type="time" className={inputClass}
-                  value={endTime} onChange={e => setEndTime(e.target.value)} />
-              </div>
+            // Wheels, not <input type="time">: on a computer the native field is a bare text box
+            // (Safari has no picker at all, Chrome hides one behind a small clock icon), so there
+            // was nothing to pick from with the mouse.
+            <div className="flex flex-wrap items-start gap-3">
+              <TimeScrollPicker label={t('form.startTime')} value={startTime} onChange={changeStartTime} />
+              <TimeScrollPicker label={t('form.endTime')} value={endTime} onChange={setEndTime} />
             </div>
           )}
         </div>
