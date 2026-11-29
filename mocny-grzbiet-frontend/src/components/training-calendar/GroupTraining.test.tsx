@@ -88,6 +88,58 @@ describe('Group training — creating', () => {
     expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('partnerIds')
   })
 
+  /**
+   * The picker going away was the whole signal, and nobody watches a section they already filled in:
+   * a coach picked Kasia, switched to a task and saved believing Kasia had it too (29.11.2026).
+   */
+  it('shouldSayWhoWasDroppedWhenTheEntryBecomesATask', async () => {
+    const user = userEvent.setup()
+    renderForm({ partnerOptions: [KASIA, OLA] })
+
+    await user.click(screen.getByLabelText('group.toggle'))
+    await user.click(screen.getByLabelText('Kasia Nowak'))
+    await user.click(screen.getByLabelText('Ola Kowalska'))
+    await user.click(screen.getByRole('button', { name: 'form.kind.TASK' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('group.droppedForTask[Kasia Nowak, Ola Kowalska]')
+  })
+
+  it('shouldKeepTheNoticeWhenTaskIsClickedAgain', async () => {
+    const user = userEvent.setup()
+    renderForm({ partnerOptions: [KASIA] })
+
+    await user.click(screen.getByLabelText('group.toggle'))
+    await user.click(screen.getByLabelText('Kasia Nowak'))
+    await user.click(screen.getByRole('button', { name: 'form.kind.TASK' }))
+    await user.click(screen.getByRole('button', { name: 'form.kind.TASK' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('group.droppedForTask[Kasia Nowak]')
+  })
+
+  it('shouldNotBringThePicksBackWhenSwitchingBackToATraining', async () => {
+    const user = userEvent.setup()
+    renderForm({ partnerOptions: [KASIA, OLA] })
+
+    await user.click(screen.getByLabelText('group.toggle'))
+    await user.click(screen.getByLabelText('Kasia Nowak'))
+    await user.click(screen.getByRole('button', { name: 'form.kind.TASK' }))
+    await user.click(screen.getByRole('button', { name: 'form.kind.TRAINING' }))
+
+    // The notice said they were dropped; reviving them unseen would make that a lie.
+    expect(screen.getByLabelText('group.toggle')).not.toBeChecked()
+    expect(screen.queryByText(/group.droppedForTask/)).not.toBeInTheDocument()
+  })
+
+  it('shouldSayNothingWhenNobodyWasPicked', async () => {
+    const user = userEvent.setup()
+    renderForm({ partnerOptions: [KASIA] })
+
+    await user.click(screen.getByLabelText('group.toggle'))
+    await user.click(screen.getByRole('button', { name: 'form.kind.TASK' }))
+
+    expect(screen.queryByText(/group.droppedForTask/)).not.toBeInTheDocument()
+  })
+
   /** Most sessions are one-to-one: the list of every other client must not sit open in each form. */
   it('shouldKeepThePartnerListClosedUntilAsked', () => {
     renderForm({ partnerOptions: [KASIA, OLA] })
