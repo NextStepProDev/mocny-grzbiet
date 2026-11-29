@@ -375,6 +375,7 @@
     "matches_many": "Pasuje {{count}} osób",
     "matches_other": "Pasuje {{count}} osób",
     "noMatches": "Nikt nie pasuje.",
+    "droppedForTask": "Zadanie nie może być wspólne, więc odznaczono: {{names}}. Ten wpis trafi tylko do tego kalendarza.",
     "with": "Trening wspólny z: {{names}}",
     "editHint": "To trening wspólny — zmiana obejmie też: {{names}}.",
     "deleteOnlyThis": "Usuń tylko z tego kalendarza — trening zostaje u: {{names}}"

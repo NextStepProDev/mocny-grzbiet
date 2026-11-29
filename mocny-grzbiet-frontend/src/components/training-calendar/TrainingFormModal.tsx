@@ -91,6 +91,26 @@ export function TrainingFormModal({
   // so a hidden list can never turn a save into a group training.
   const [together, setTogether] = useState(false)
   const [partnerIds, setPartnerIds] = useState<string[]>([])
+  // Who a switch to a task took out of a group training. The picker vanishing was the only signal
+  // before, and nobody re-reads a section they already filled in: a coach picked Kasia, switched to
+  // a task and saved believing Kasia had it too (29.11.2026). So the drop is said out loud, and the
+  // picks are cleared rather than parked — reviving them on the way back would contradict the notice.
+  const [droppedForTask, setDroppedForTask] = useState<string[]>([])
+  const changeKind = (next: TrainingKind) => {
+    // A second click on the kind already chosen changes nothing — in particular it must not wipe
+    // the notice, which it would by recomputing it from the picks this very switch cleared.
+    if (next === kind) return
+    if (next === 'TASK') {
+      setDroppedForTask(together
+        ? (partnerOptions ?? []).filter(o => partnerIds.includes(o.id)).map(o => o.name)
+        : [])
+      setTogether(false)
+      setPartnerIds([])
+    } else {
+      setDroppedForTask([])
+    }
+    setKind(next)
+  }
   const offerPartners = !training && !isTask && (partnerOptions?.length ?? 0) > 0
   const [startTime, setStartTime] = useState(training?.startTime?.slice(0, 5) ?? '17:00')
   // Always set: a wheel cannot show "no end". A training saved earlier without one gets the default
@@ -218,7 +238,7 @@ export function TrainingFormModal({
                   key={option}
                   type="button"
                   aria-pressed={kind === option}
-                  onClick={() => setKind(option)}
+                  onClick={() => changeKind(option)}
                   className={clsx(
                     'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
                     kind === option
@@ -232,6 +252,13 @@ export function TrainingFormModal({
             </div>
             <p className="mt-1 text-xs text-surface-500">
               {t(isTask ? 'form.kindTaskHint' : 'form.kindTrainingHint')}
+            </p>
+            {/* Mounted even while empty: a screen reader only announces a live region that was
+                already there. */}
+            <p role="status"
+              className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-200 empty:hidden">
+              {isTask && droppedForTask.length > 0
+                && t('group.droppedForTask', { names: droppedForTask.join(', ') })}
             </p>
           </div>
         )}
