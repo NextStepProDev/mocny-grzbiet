@@ -8,7 +8,7 @@ import { ApiError } from '../../utils/errors'
 import { VideoPickerModal } from '../exercise-videos/VideoPickerModal'
 import { TemplatePickerModal } from './TemplatePickerModal'
 import { addMonths, format, parseISO } from 'date-fns'
-import { addDaysIso, formatLongDate } from '../../utils/calendarRange'
+import { addDaysIso, formatDayInRange, formatLongDate, MAX_SERIES_MONTHS, weeklyOccurrences } from '../../utils/calendarRange'
 import { DateInput } from '../ui/DateInput'
 import { TimeScrollPicker } from '../ui/TimeScrollPicker'
 import { addMinutes, timeToMinutes } from '../../utils/timeOfDay'
@@ -81,6 +81,10 @@ export function TrainingFormModal({
   const [repeat, setRepeat] = useState(false)
   const [repeatUntil, setRepeatUntil] = useState(() => addDaysIso(date, 21))
   const offerRepeat = canRepeat && !training
+  // Said out loud, because a save that writes four rows looked exactly like a save that writes one:
+  // the checkbox sits right under "Ustaw godzinę", and a stray tick there went unnoticed until the
+  // calendar filled up (29.11.2026). Null while the range is one the server would refuse anyway.
+  const series = offerRepeat && repeat ? weeklyOccurrences(date, repeatUntil) : null
   const [partnerIds, setPartnerIds] = useState<string[]>([])
   const offerPartners = !training && !isTask && (partnerOptions?.length ?? 0) > 0
   const [startTime, setStartTime] = useState(training?.startTime?.slice(0, 5) ?? '17:00')
@@ -321,8 +325,17 @@ export function TrainingFormModal({
                 </label>
                 {/* The server caps a series at half a year; the picker says so before it has to. */}
                 <DateInput id="training-repeat-until" className={inputClass} value={repeatUntil}
-                  min={addDaysIso(date, 7)} max={format(addMonths(parseISO(date), 6), 'yyyy-MM-dd')}
+                  min={addDaysIso(date, 7)} max={format(addMonths(parseISO(date), MAX_SERIES_MONTHS), 'yyyy-MM-dd')}
                   onChange={setRepeatUntil} />
+                {/* Mounted even while empty: a screen reader only announces changes inside a live
+                    region that was already there. */}
+                <p aria-live="polite" className="mt-2 text-sm font-medium text-surface-100 empty:hidden">
+                  {series && t(isTask ? 'form.seriesPreviewTask' : 'form.seriesPreview', {
+                    count: series.length,
+                    first: formatDayInRange(series[0], series[series.length - 1]),
+                    last: formatLongDate(series[series.length - 1]),
+                  })}
+                </p>
                 <p className="mt-1 text-xs text-surface-500">{t('form.repeatHint')}</p>
               </div>
             )}
@@ -436,7 +449,9 @@ export function TrainingFormModal({
             {t('form.cancel')}
           </Button>
           <Button type="submit" variant="primary" size="sm" loading={saving} disabled={!title.trim()}>
-            {t('form.save')}
+            {series
+              ? t(isTask ? 'form.saveSeriesTask' : 'form.saveSeries', { count: series.length })
+              : t('form.save')}
           </Button>
         </div>
       </form>

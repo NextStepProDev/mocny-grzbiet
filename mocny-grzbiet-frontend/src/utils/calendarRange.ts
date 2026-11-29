@@ -96,3 +96,26 @@ export function dayOfMonth(iso: string): string {
 export function formatLongDate(iso: string): string {
   return format(parseISO(iso), 'd MMMM yyyy', { locale: pl })
 }
+
+/** The server's cap on a weekly series (`PersonalTrainingService.MAX_SERIES_SPAN`). */
+export const MAX_SERIES_MONTHS = 6
+
+/**
+ * Every date a weekly series starting on `start` lands on, up to and including `until` — the same
+ * walk the server makes, so the form can say how many entries a save will create before it does.
+ * Null when the server would refuse the range: an end not after the start, or past half a year.
+ */
+export function weeklyOccurrences(start: string, until: string): string[] | null {
+  if (!until || until <= start) return null
+  if (until > toIso(addMonths(parseISO(start), MAX_SERIES_MONTHS))) return null
+  const dates: string[] = []
+  for (let d = start; d <= until; d = addDaysIso(d, 7)) dates.push(d)
+  return dates
+}
+
+/** "1 grudnia" within one year, "29 grudnia 2026" when the range crosses into the next. */
+export function formatDayInRange(iso: string, otherEnd: string): string {
+  return iso.slice(0, 4) === otherEnd.slice(0, 4)
+    ? format(parseISO(iso), 'd MMMM', { locale: pl })
+    : formatLongDate(iso)
+}

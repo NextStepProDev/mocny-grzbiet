@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   addDaysIso, eachDay, formatRangeLabel, isOutsideMonth, monthGridRange,
-  rangeFor, shiftAnchor, weekRange, weekdayShort,
+  rangeFor, shiftAnchor, weekRange, weekdayShort, weeklyOccurrences, formatDayInRange,
 } from './calendarRange'
 
 describe('calendarRange', () => {
@@ -85,5 +85,43 @@ describe('calendarRange', () => {
   it('never returns a range wider than the API accepts', () => {
     // The backend caps a page at 62 days; the month grid is the widest thing we ask for
     expect(eachDay(monthGridRange('2027-03-15')).length).toBeLessThanOrEqual(62)
+  })
+})
+
+describe('weeklyOccurrences', () => {
+  it('walks weekly from the start to the end date, both included', () => {
+    expect(weeklyOccurrences('2026-12-01', '2026-12-22'))
+      .toEqual(['2026-12-01', '2026-12-08', '2026-12-15', '2026-12-22'])
+  })
+
+  it('stops at the last full week before an end date that falls mid-week', () => {
+    expect(weeklyOccurrences('2026-12-01', '2026-12-20')).toEqual(['2026-12-01', '2026-12-08', '2026-12-15'])
+  })
+
+  it('crosses a month and a year like the server does', () => {
+    expect(weeklyOccurrences('2026-12-29', '2027-01-05')).toEqual(['2026-12-29', '2027-01-05'])
+  })
+
+  // Null wherever PersonalTrainingService.occurrences() throws, so the form never promises a count
+  // for a save the server will refuse.
+  it('has no answer for a range the server refuses', () => {
+    expect(weeklyOccurrences('2026-12-01', '')).toBeNull()
+    expect(weeklyOccurrences('2026-12-01', '2026-12-01')).toBeNull()
+    expect(weeklyOccurrences('2026-12-01', '2026-11-24')).toBeNull()
+    expect(weeklyOccurrences('2026-12-01', '2027-06-02')).toBeNull()
+  })
+
+  it('allows exactly half a year', () => {
+    expect(weeklyOccurrences('2026-12-01', '2027-06-01')).toHaveLength(27)
+  })
+})
+
+describe('formatDayInRange', () => {
+  it('leaves the year to the other end of a range within one year', () => {
+    expect(formatDayInRange('2026-12-01', '2026-12-22')).toBe('1 grudnia')
+  })
+
+  it('names the year when the range crosses into the next one', () => {
+    expect(formatDayInRange('2026-12-29', '2027-01-05')).toBe('29 grudnia 2026')
   })
 })

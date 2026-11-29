@@ -8,7 +8,12 @@ import type { TrainingCalendarAdapter } from './adapter'
 import type { PersonalTraining } from '../../types'
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  // The count rides along in the text so the series tests can see it; plural forms themselves are
+  // checked against the real Polish locale in seriesPlurals.test.ts.
+  useTranslation: () => ({
+    t: (key: string, opts?: { count?: number; first?: string; last?: string }) =>
+      opts?.count != null ? [key, opts.count, opts.first, opts.last].filter(Boolean).join(' ') : key,
+  }),
   initReactI18next: { type: '3rdParty', init: () => {} },
 }))
 
@@ -46,7 +51,7 @@ describe('Weekly series — creating', () => {
     await user.click(screen.getByLabelText('form.repeatWeekly'))
     // Three weeks after the start by default: four occurrences.
     expect(screen.getByLabelText('form.repeatUntil')).toHaveValue('2027-03-31')
-    await user.click(screen.getByRole('button', { name: 'form.save' }))
+    await user.click(screen.getByRole('button', { name: 'form.saveSeries 4' }))
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ repeatWeeklyUntil: '2027-03-31' })))
@@ -63,6 +68,70 @@ describe('Weekly series — creating', () => {
 
     expect(await screen.findByText('form.repeatUntilRequired')).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  /** A stray tick created four trainings unnoticed (29.11.2026): the form has to say so before saving. */
+  it('shouldSayHowManyTrainingsTheSaveWillCreate', async () => {
+    const user = userEvent.setup()
+    renderForm({ canRepeat: true })
+
+    expect(screen.getByRole('button', { name: 'form.save' })).toBeInTheDocument()
+    await user.click(screen.getByLabelText('form.repeatWeekly'))
+
+    expect(screen.getByText('form.seriesPreview 4 10 marca 31 marca 2027')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'form.saveSeries 4' })).toBeInTheDocument()
+  })
+
+  it('shouldRecountWhenTheEndDateMoves', async () => {
+    const user = userEvent.setup()
+    renderForm({ canRepeat: true })
+
+    await user.click(screen.getByLabelText('form.repeatWeekly'))
+    const until = screen.getByLabelText('form.repeatUntil')
+    await user.clear(until)
+    await user.type(until, '2027-03-17')
+
+    expect(screen.getByRole('button', { name: 'form.saveSeries 2' })).toBeInTheDocument()
+  })
+
+  it('shouldCountTasksAsTasks', async () => {
+    const user = userEvent.setup()
+    renderForm({ canRepeat: true })
+
+    await user.click(screen.getByRole('button', { name: 'form.kind.TASK' }))
+    await user.click(screen.getByLabelText('form.repeatWeekly'))
+
+    expect(screen.getByText(/^form.seriesPreviewTask 4/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'form.saveSeriesTask 4' })).toBeInTheDocument()
+  })
+
+  it('shouldPromiseNoCountWithoutAnEndDate', async () => {
+    const user = userEvent.setup()
+    renderForm({ canRepeat: true })
+
+    await user.click(screen.getByLabelText('form.repeatWeekly'))
+    await user.clear(screen.getByLabelText('form.repeatUntil'))
+
+    expect(screen.queryByText(/form.seriesPreview/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'form.save' })).toBeInTheDocument()
+  })
+
+  // A screen reader only announces changes inside a live region that already exists, so the region
+  // stays mounted while it has nothing to say: typing a valid date back must be heard.
+  it('shouldAnnounceTheCountFromARegionThatStaysMounted', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <TrainingFormModal training={null} date="2027-03-10" onClose={vi.fn()} onSubmit={vi.fn()}
+        onConflictRefresh={vi.fn()} canAttach={false} canRepeat />,
+    )
+
+    await user.click(screen.getByLabelText('form.repeatWeekly'))
+    const region = container.ownerDocument.querySelector('[aria-live="polite"]')
+    await user.clear(screen.getByLabelText('form.repeatUntil'))
+
+    expect(region).not.toBeNull()
+    expect(region!.isConnected).toBe(true)
+    expect(region).toHaveTextContent('')
   })
 
   it('shouldSendNoEndDateWithoutTheTick', async () => {
