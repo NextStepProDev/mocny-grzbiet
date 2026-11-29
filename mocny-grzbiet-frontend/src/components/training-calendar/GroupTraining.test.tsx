@@ -11,7 +11,8 @@ import type { PersonalTraining } from '../../types'
 vi.mock('react-i18next', () => ({
   // Interpolation spelled out, so a test can see which names went into a sentence.
   useTranslation: () => ({
-    t: (key: string, vars?: Record<string, unknown>) => vars?.names ? `${key}[${vars.names}]` : key,
+    t: (key: string, vars?: Record<string, unknown>) =>
+      vars?.names ? `${key}[${vars.names}]` : vars?.count != null ? `${key}[${vars.count}]` : key,
   }),
   initReactI18next: { type: '3rdParty', init: () => {} },
 }))
@@ -52,6 +53,7 @@ describe('Group training — creating', () => {
     const onSubmit = renderForm({ partnerOptions: [KASIA, OLA] })
 
     await user.type(screen.getByLabelText('form.title'), 'Siła w parze')
+    await user.click(screen.getByLabelText('group.toggle'))
     await user.click(screen.getByLabelText('Kasia Nowak'))
     await user.click(screen.getByRole('button', { name: 'form.save' }))
 
@@ -74,6 +76,7 @@ describe('Group training — creating', () => {
     const user = userEvent.setup()
     const onSubmit = renderForm({ partnerOptions: [KASIA] })
 
+    await user.click(screen.getByLabelText('group.toggle'))
     await user.click(screen.getByLabelText('Kasia Nowak'))
     await user.click(screen.getByRole('button', { name: 'form.kind.TASK' }))
     // The server refuses a group task; the picker goes and so does what was picked in it.
@@ -83,6 +86,47 @@ describe('Group training — creating', () => {
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled())
     expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('partnerIds')
+  })
+
+  /** Most sessions are one-to-one: the list of every other client must not sit open in each form. */
+  it('shouldKeepThePartnerListClosedUntilAsked', () => {
+    renderForm({ partnerOptions: [KASIA, OLA] })
+
+    expect(screen.getByLabelText('group.toggle')).not.toBeChecked()
+    expect(screen.queryByLabelText('Kasia Nowak')).not.toBeInTheDocument()
+    expect(screen.queryByText('group.pickLabel')).not.toBeInTheDocument()
+  })
+
+  it('shouldForgetThePicksWhenTheTickGoes', async () => {
+    const user = userEvent.setup()
+    const onSubmit = renderForm({ partnerOptions: [KASIA, OLA] })
+
+    await user.type(screen.getByLabelText('form.title'), 'Siła')
+    await user.click(screen.getByLabelText('group.toggle'))
+    await user.click(screen.getByLabelText('Kasia Nowak'))
+    await user.click(screen.getByLabelText('group.toggle'))
+    await user.click(screen.getByRole('button', { name: 'form.save' }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('partnerIds')
+
+    // And ticking again starts from nobody, not from the forgotten pick.
+    await user.click(screen.getByLabelText('group.toggle'))
+    expect(screen.getByLabelText('Kasia Nowak')).not.toBeChecked()
+  })
+
+  /** Enter in a search box means "search", not "save the training": nothing is ready to save yet. */
+  it('shouldNotSaveWhenEnterIsPressedInTheSearch', async () => {
+    const user = userEvent.setup()
+    const many: PartnerCandidate[] = Array.from({ length: 8 }, (_, i) => ({ id: `u${i}`, name: `Osoba Nr${i}` }))
+    const onSubmit = renderForm({ partnerOptions: many })
+
+    await user.type(screen.getByLabelText('form.title'), 'Siła')
+    await user.click(screen.getByLabelText('group.toggle'))
+    await user.type(screen.getByPlaceholderText('group.searchPlaceholder'), 'nr3{Enter}')
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Osoba Nr3')).toBeInTheDocument()
   })
 
   it('shouldNotOfferPartnersToTheClientOrWhenEditing', () => {

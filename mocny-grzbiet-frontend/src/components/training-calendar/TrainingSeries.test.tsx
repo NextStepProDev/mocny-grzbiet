@@ -9,7 +9,7 @@ import type { PersonalTraining } from '../../types'
 
 vi.mock('react-i18next', () => ({
   // The count rides along in the text so the series tests can see it; plural forms themselves are
-  // checked against the real Polish locale in seriesPlurals.test.ts.
+  // checked against the real Polish locale in locales/pl/plurals.test.ts.
   useTranslation: () => ({
     t: (key: string, opts?: { count?: number; first?: string; last?: string }) =>
       opts?.count != null ? [key, opts.count, opts.first, opts.last].filter(Boolean).join(' ') : key,
