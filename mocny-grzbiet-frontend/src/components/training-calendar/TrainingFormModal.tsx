@@ -15,6 +15,7 @@ import { addMinutes, timeToMinutes } from '../../utils/timeOfDay'
 import type { AttachmentKind, CreateTrainingBody, PersonalTraining, TrainingKind, TrainingTemplate } from '../../types'
 import { inputClass, textareaClass } from '../../utils/fieldClass'
 import type { PartnerCandidate } from './adapter'
+import { PartnerPicker } from './PartnerPicker'
 
 /** Three materials fit on a card without turning it into a reading list. */
 const MAX_MATERIALS = 3
@@ -85,6 +86,10 @@ export function TrainingFormModal({
   // the checkbox sits right under "Ustaw godzinę", and a stray tick there went unnoticed until the
   // calendar filled up (29.11.2026). Null while the range is one the server would refuse anyway.
   const series = offerRepeat && repeat ? weeklyOccurrences(date, repeatUntil) : null
+  // Behind a tick like the hour and the series: most sessions are one-to-one, and the list of every
+  // other client used to sit open in the middle of each new training. Unticking forgets the picks,
+  // so a hidden list can never turn a save into a group training.
+  const [together, setTogether] = useState(false)
   const [partnerIds, setPartnerIds] = useState<string[]>([])
   const offerPartners = !training && !isTask && (partnerOptions?.length ?? 0) > 0
   const [startTime, setStartTime] = useState(training?.startTime?.slice(0, 5) ?? '17:00')
@@ -168,7 +173,7 @@ export function TrainingFormModal({
         ...(training ? {} : { kind }),
         ...(offerRepeat && repeat ? { repeatWeeklyUntil: repeatUntil } : {}),
         // A task switched to after picking people must not carry them: the server refuses a group task.
-        ...(offerPartners && partnerIds.length > 0 ? { partnerIds } : {}),
+        ...(offerPartners && together && partnerIds.length > 0 ? { partnerIds } : {}),
         date,
         title: title.trim(),
         description: description.trim() || null,
@@ -343,25 +348,24 @@ export function TrainingFormModal({
         )}
 
         {offerPartners && (
-          <fieldset className="space-y-2">
-            <legend className="text-sm text-surface-300">{t('group.pickLabel')}</legend>
-            <p className="text-xs text-surface-500">{t('group.pickHint')}</p>
-            <div className="max-h-40 space-y-1 overflow-y-auto">
-              {partnerOptions!.map(option => (
-                <label key={option.id} className="flex items-center gap-2 text-sm text-surface-200">
-                  <input
-                    type="checkbox"
-                    checked={partnerIds.includes(option.id)}
-                    onChange={e => setPartnerIds(ids => e.target.checked
-                      ? [...ids, option.id]
-                      : ids.filter(id => id !== option.id))}
-                    className="h-4 w-4 accent-primary-500"
-                  />
-                  {option.name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm text-surface-300">
+              <input type="checkbox" checked={together}
+                onChange={e => {
+                  setTogether(e.target.checked)
+                  if (!e.target.checked) setPartnerIds([])
+                }}
+                className="h-4 w-4 accent-primary-500" />
+              {t('group.toggle')}
+            </label>
+            {together && (
+              <fieldset className="space-y-2">
+                <legend className="text-sm text-surface-300">{t('group.pickLabel')}</legend>
+                <p className="text-xs text-surface-500">{t('group.pickHint')}</p>
+                <PartnerPicker options={partnerOptions!} selected={partnerIds} onChange={setPartnerIds} />
+              </fieldset>
+            )}
+          </div>
         )}
 
         {/* Editing a group session changes it for everyone in it; saying so beats a surprise in
