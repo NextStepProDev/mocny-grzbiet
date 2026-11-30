@@ -13,6 +13,9 @@ const tMap: Record<string, string> = {
   'users.detail.exportAction': 'Pobierz dane',
   'users.detail.blockAction': 'Zablokuj konto',
   'users.detail.unblockAction': 'Odblokuj konto',
+  'users.detail.deleteAccountAction': 'Usuń konto',
+  'users.deleteConfirm': 'Potwierdź usunięcie',
+  'users.deleteNotify': 'Powiadom e-mailem',
 }
 
 vi.mock('react-i18next', () => ({
@@ -30,7 +33,13 @@ vi.mock('../../api/admin', () => ({
     exportUserData: vi.fn(),
     blockUser: vi.fn(),
     unblockUser: vi.fn(),
+    deleteUser: vi.fn(),
   },
+}))
+
+let mockMe: { id: string }
+vi.mock('../../context/AuthContext', () => ({
+  useAuth: () => ({ user: mockMe }),
 }))
 
 vi.mock('../../context/ToastContext', () => ({
@@ -48,16 +57,20 @@ async function renderDetail(overrides: Partial<AdminUserDetailType>) {
   const { adminApi } = await import('../../api/admin')
   vi.mocked(adminApi.getUser).mockResolvedValue({ ...baseUser, ...overrides })
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const onBack = vi.fn()
   render(
     <QueryClientProvider client={queryClient}>
-      <AdminUserDetail userId="u1" onBack={vi.fn()} />
+      <AdminUserDetail userId="u1" onBack={onBack} />
     </QueryClientProvider>
   )
-  return adminApi
+  return Object.assign(adminApi, { onBack })
 }
 
 describe('AdminUserDetail', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockMe = { id: 'coach' }
+  })
 
   it('renders the profile', async () => {
     await renderDetail({})
@@ -143,5 +156,46 @@ describe('AdminUserDetail', () => {
     await renderDetail({ role: 'ADMIN', isAdmin: true })
     await screen.findByText('Jan Kowalski')
     expect(screen.queryByRole('button', { name: 'Zablokuj konto' })).not.toBeInTheDocument()
+  })
+
+  // Manual testing, 30.11.2026: the coach looked for "delete account" in the person's profile, next
+  // to blocking — it was only a trash icon at the far end of the list row.
+  it('deletes the account from the profile after the confirmation, notifying by default', async () => {
+    const user = userEvent.setup()
+    const api = await renderDetail({})
+    vi.mocked(api.deleteUser).mockResolvedValue(undefined)
+
+    await user.click(await screen.findByRole('button', { name: 'Usuń konto' }))
+    expect(api.deleteUser).not.toHaveBeenCalled()
+    expect(screen.getByRole('checkbox', { name: 'Powiadom e-mailem' })).toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'Potwierdź usunięcie' }))
+
+    await waitFor(() => expect(api.deleteUser).toHaveBeenCalledWith('u1', true))
+    await waitFor(() => expect(api.onBack).toHaveBeenCalled())
+  })
+
+  it('deletes without the mail when the coach unticks it', async () => {
+    const user = userEvent.setup()
+    const api = await renderDetail({})
+    vi.mocked(api.deleteUser).mockResolvedValue(undefined)
+
+    await user.click(await screen.findByRole('button', { name: 'Usuń konto' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Powiadom e-mailem' }))
+    await user.click(screen.getByRole('button', { name: 'Potwierdź usunięcie' }))
+
+    await waitFor(() => expect(api.deleteUser).toHaveBeenCalledWith('u1', false))
+  })
+
+  it('offers no delete for the super-admin or for oneself', async () => {
+    await renderDetail({ role: 'ADMIN', isAdmin: true, superAdmin: true })
+    await screen.findByText('Jan Kowalski')
+    expect(screen.queryByRole('button', { name: 'Usuń konto' })).not.toBeInTheDocument()
+  })
+
+  it('offers no delete on ones own profile', async () => {
+    mockMe = { id: 'u1' }
+    await renderDetail({ role: 'ADMIN', isAdmin: true })
+    await screen.findByText('Jan Kowalski')
+    expect(screen.queryByRole('button', { name: 'Usuń konto' })).not.toBeInTheDocument()
   })
 })

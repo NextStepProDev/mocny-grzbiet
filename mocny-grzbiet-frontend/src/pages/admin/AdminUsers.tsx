@@ -12,6 +12,7 @@ import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
 import { AdminUserDetail } from './AdminUserDetail'
 import { AdminInvitations } from './AdminInvitations'
+import { DeleteAccountDialog } from './DeleteAccountDialog'
 import type { AdminUser } from '../../types'
 import { inputClassLg, inputClassWithIcon, textareaClassLg } from '../../utils/fieldClass'
 
@@ -42,7 +43,6 @@ export function AdminUsers() {
   const [message, setMessage] = useState('')
 
   const [toDelete, setToDelete] = useState<AdminUser | null>(null)
-  const [notifyOnDelete, setNotifyOnDelete] = useState(true)
 
   const [toForceLogout, setToForceLogout] = useState<AdminUser | null>(null)
 
@@ -70,17 +70,6 @@ export function AdminUsers() {
   const demoteMutation = useMutation({
     mutationFn: (id: string) => adminApi.demoteUser(id),
     onSuccess: () => { showToast(t('users.demoteSuccess')); invalidate() },
-    onError: (e: Error) => showToast(e.message, 'error'),
-  })
-
-  const deleteMutation = useMutation({
-    mutationFn: ({ id, notify }: { id: string; notify: boolean }) => adminApi.deleteUser(id, notify),
-    onSuccess: () => {
-      showToast(t('users.deleteSuccess'))
-      setToDelete(null)
-      setSelected(new Set())
-      invalidate()
-    },
     onError: (e: Error) => showToast(e.message, 'error'),
   })
 
@@ -375,7 +364,7 @@ export function AdminUsers() {
                               size="sm"
                               aria-label={t('users.deleteAccount', { name: `${u.firstName} ${u.lastName}` })}
                               title={t('users.deleteAccount', { name: `${u.firstName} ${u.lastName}` })}
-                              onClick={() => { setNotifyOnDelete(true); setToDelete(u) }}
+                              onClick={() => setToDelete(u)}
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -497,26 +486,14 @@ export function AdminUsers() {
         </form>
       </Modal>
 
-      <ConfirmDialog
-        isOpen={toDelete !== null}
-        onClose={() => setToDelete(null)}
-        onConfirm={() => toDelete && deleteMutation.mutate({ id: toDelete.id, notify: notifyOnDelete })}
-        title={t('users.deleteTitle')}
-        message={toDelete ? t('users.deleteMessage', { name: `${toDelete.firstName} ${toDelete.lastName}`, email: toDelete.email }) : ''}
-        confirmLabel={t('users.deleteConfirm')}
-        danger
-        loading={deleteMutation.isPending}
-      >
-        <label className="flex items-start gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={notifyOnDelete}
-            onChange={e => setNotifyOnDelete(e.target.checked)}
-            className="mt-0.5 w-4 h-4 shrink-0 accent-white"
-          />
-          <span className="text-sm text-surface-400">{t('users.deleteNotify')}</span>
-        </label>
-      </ConfirmDialog>
+      {toDelete && (
+        <DeleteAccountDialog
+          key={toDelete.id}
+          account={toDelete}
+          onClose={() => setToDelete(null)}
+          onDeleted={() => { setToDelete(null); setSelected(new Set()) }}
+        />
+      )}
 
       <ConfirmDialog
         isOpen={toForceLogout !== null}

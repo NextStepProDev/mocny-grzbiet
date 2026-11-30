@@ -8,6 +8,8 @@ import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner'
 import { useToast } from '../../context/ToastContext'
+import { useAuth } from '../../context/AuthContext'
+import { DeleteAccountDialog } from './DeleteAccountDialog'
 import clsx from 'clsx'
 import { todayIso } from '../../utils/calendarRange'
 
@@ -19,6 +21,8 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
   const [confirmUnflagAthlete, setConfirmUnflagAthlete] = useState(false)
   const [confirmErasePlan, setConfirmErasePlan] = useState(false)
   const [confirmBlock, setConfirmBlock] = useState(false)
+  const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false)
+  const { user: me } = useAuth()
 
   const userQuery = useQuery({
     queryKey: ['admin-user', userId],
@@ -228,6 +232,32 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
           {t('users.detail.erasePlanAction')}
         </Button>
       </div>
+
+      {/* The profile is where blocking and erasing the plan live, so it is where the coach looks for
+          deleting the account too (manual testing, 30.11.2026: the trash icon at the far end of the
+          list row was not found). Same rules as the list: never the super-admin, never oneself. */}
+      {!user.superAdmin && user.id !== me?.id && (
+        <div className="rounded-2xl border border-white/[0.07] bg-surface-900 p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <Trash2 className="w-5 h-5 mt-0.5 shrink-0 text-surface-500" />
+            <div>
+              <p className="font-medium text-surface-100">{t('users.detail.deleteAccountTitle')}</p>
+              <p className="text-sm text-surface-400 mt-0.5">{t('users.detail.deleteAccountDesc')}</p>
+            </div>
+          </div>
+          <Button variant="danger" size="sm" onClick={() => setConfirmDeleteAccount(true)}>
+            {t('users.detail.deleteAccountAction')}
+          </Button>
+        </div>
+      )}
+
+      {confirmDeleteAccount && (
+        <DeleteAccountDialog
+          account={user}
+          onClose={() => setConfirmDeleteAccount(false)}
+          onDeleted={onBack}
+        />
+      )}
 
       {/* Not marked danger: nothing is deleted, the calendar just stops being reachable. */}
       <ConfirmDialog

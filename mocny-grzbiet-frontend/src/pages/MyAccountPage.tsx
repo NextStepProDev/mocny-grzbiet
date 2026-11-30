@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ClipboardList, Pencil, User as UserIcon } from 'lucide-react'
+import { ArrowRight, ClipboardList, Pencil, Settings, User as UserIcon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { myTrainingApi } from '../api/user'
 import { Seo } from '../components/seo/Seo'
@@ -107,6 +107,24 @@ export function MyAccountPage() {
             <dd className="text-surface-100 mt-1.5">{user.phone || t('profile.noPhone')}</dd>
           </div>
         </dl>
+      </Card>
+
+      {/* Password, consents, "log out everywhere" and account deletion live in Settings, and the only
+          door from here used to be "Edytuj dane" on the card above — nobody looks for a security
+          action behind "edit my details" (manual testing, 30.11.2026). This card names what is there. */}
+      <Card padding="lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
+              <Settings className="w-5 h-5 text-surface-400" />
+              {t('settings.title')}
+            </h2>
+            <p className="text-sm text-surface-400 mt-1.5">{t('settings.description')}</p>
+          </div>
+          <Link to="/settings" className={buttonClass('secondary', 'sm')}>
+            {t('settings.open')}
+          </Link>
+        </div>
       </Card>
     </div>
   )
