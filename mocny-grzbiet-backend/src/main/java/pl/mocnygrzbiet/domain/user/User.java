@@ -106,6 +106,10 @@ public class User {
     @Nullable
     private Instant blockedAt;
 
+    /** Bumped to end every session at once; an access token issued under an older number is refused. */
+    @Column(name = "session_version", nullable = false)
+    private int sessionVersion;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -388,6 +392,15 @@ public class User {
 
     public void unblock() {
         blockedAt = null;
+    }
+
+    public int getSessionVersion() {
+        return sessionVersion;
+    }
+
+    /** Only through {@code SessionRevoker}, which also drops the refresh tokens and the filter's cached copy. */
+    public void bumpSessionVersion() {
+        sessionVersion++;
     }
 
     public boolean isAccountLocked() {

@@ -57,7 +57,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  /** Reload on demand (exposed as refreshUser) — shows the spinner, unlike the mount load below. */
+  /**
+   * Reload on demand (exposed as refreshUser), quietly: the page stays and only the changed fields
+   * update. It used to raise `isLoading`, and the route guards answer that with a spinner in place of
+   * the whole page — so flipping the marketing switch in Settings blanked the screen, threw the scroll
+   * back to the top and reset whatever else was typed on it.
+   */
   const fetchUser = useCallback(async () => {
     if (!hasTokens()) {
       setUser(null)
@@ -65,7 +70,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     try {
-      setIsLoading(true)
       const currentUser = await authApi.getCurrentUser()
       setUser(currentUser)
       syncLanguage(currentUser.preferredLanguage)

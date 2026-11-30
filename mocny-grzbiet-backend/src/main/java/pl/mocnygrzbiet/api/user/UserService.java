@@ -9,13 +9,13 @@ import pl.mocnygrzbiet.api.NotFoundException;
 import pl.mocnygrzbiet.api.trainingcalendar.TrainingPhotoService;
 import pl.mocnygrzbiet.config.AdminEmailConfig;
 import pl.mocnygrzbiet.domain.auth.AuthTokenRepository;
-import pl.mocnygrzbiet.domain.auth.TokenType;
 import pl.mocnygrzbiet.domain.user.User;
 import pl.mocnygrzbiet.domain.user.UserRepository;
 import pl.mocnygrzbiet.domain.user.UserRole;
 import pl.mocnygrzbiet.infrastructure.i18n.MessageService;
 import pl.mocnygrzbiet.infrastructure.mail.AdminUserMailService;
 import pl.mocnygrzbiet.infrastructure.security.JwtAuthenticationFilter;
+import pl.mocnygrzbiet.infrastructure.security.SessionRevoker;
 import pl.mocnygrzbiet.infrastructure.security.PasswordPolicyValidator;
 import pl.mocnygrzbiet.infrastructure.storage.FileStorageService;
 
@@ -39,12 +39,13 @@ public class UserService {
     private final PasswordPolicyValidator passwordPolicy;
     private final TrainingPhotoService trainingPhotoService;
     private final PasswordAttempts passwordAttempts;
+    private final SessionRevoker sessionRevoker;
 
     public UserService(UserRepository userRepository, AuthTokenRepository authTokenRepository,
                        AdminUserMailService adminUserMailService, PasswordEncoder passwordEncoder, MessageService msg, JwtAuthenticationFilter jwtAuthenticationFilter,
                        FileStorageService fileStorageService, AdminEmailConfig adminEmailConfig,
                        PasswordPolicyValidator passwordPolicy, TrainingPhotoService trainingPhotoService,
-                       PasswordAttempts passwordAttempts) {
+                       PasswordAttempts passwordAttempts, SessionRevoker sessionRevoker) {
         this.userRepository = userRepository;
         this.authTokenRepository = authTokenRepository;
         this.adminUserMailService = adminUserMailService;
@@ -56,6 +57,7 @@ public class UserService {
         this.passwordPolicy = passwordPolicy;
         this.trainingPhotoService = trainingPhotoService;
         this.passwordAttempts = passwordAttempts;
+        this.sessionRevoker = sessionRevoker;
     }
 
     public UserDtos.UserResponse getMe(UUID userId) {
@@ -90,8 +92,7 @@ public class UserService {
         // Changing the password is how a user secures a compromised account, so it must also cut the
         // sessions the attacker holds: drop every refresh token (same as a password reset does). Without
         // this a stolen refresh token stayed usable for its full 7-day lifetime after the "fix".
-        authTokenRepository.deleteByUserIdAndTokenType(userId, TokenType.REFRESH_TOKEN);
-        jwtAuthenticationFilter.evictUser(userId);
+        sessionRevoker.revokeAll(user);
     }
 
     @Transactional
@@ -206,14 +207,15 @@ public class UserService {
     }
 
     /**
-     * "Log out everywhere": deletes ALL of the user's refresh tokens, so no device can refresh its
-     * session — every device drops to logged-out within ≤15 min (when its access token expires).
-     * Not instant and not device-specific by design (all-or-nothing). The caller's own session is
-     * affected too, so the frontend logs the user out locally as well.
+     * "Log out everywhere": every device loses its session on its next request (see
+     * {@link SessionRevoker}). Not device-specific by design (all-or-nothing). The caller's own
+     * session is affected too, so the frontend logs the user out locally as well.
      */
     @Transactional
     public void logoutAllDevices(UUID userId) {
-        authTokenRepository.deleteByUserIdAndTokenType(userId, TokenType.REFRESH_TOKEN);
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new NotFoundException(msg.get("error.user.not.found")));
+        sessionRevoker.revokeAll(user);
     }
 
     @Transactional

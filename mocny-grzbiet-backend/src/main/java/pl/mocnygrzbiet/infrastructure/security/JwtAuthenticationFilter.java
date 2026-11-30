@@ -87,6 +87,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
+            // "Log out everywhere", a password change or reset bumps the version: a token issued
+            // before it is dead now, not when it expires.
+            if (JwtService.sessionVersionOf(claims) != user.getSessionVersion()) {
+                log.debug("Access token from a revoked session for user {}", user.getId());
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             JwtAuthenticatedUser jwtUser = new JwtAuthenticatedUser(user);
             List<SimpleGrantedAuthority> authorities = List.of(
                 new SimpleGrantedAuthority("ROLE_" + user.getRole().name())

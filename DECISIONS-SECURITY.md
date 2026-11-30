@@ -6,6 +6,14 @@
 
 - Email/password: zaproszenie od trenera → rejestracja z linku (konto od razu zweryfikowane) → login → JWT
 - JWT: access (15 min) + refresh (7 dni), algorithm HS256
+- **Koniec wszystkich sesji jest natychmiastowy (V10, `users.session_version`, 30.11.2026).** Każdy access
+  token niesie claim `sv` z wersją sesji z chwili wydania; filtr JWT odrzuca token, którego numer nie zgadza
+  się z bazą. `SessionRevoker` podbija wersję, kasuje refresh tokeny i czyści cache filtra (drugi raz po
+  commicie, żeby żądanie w locie nie wczytało starej wersji na kolejną minutę). Wołają go: „wyloguj ze
+  wszystkich urządzeń” (własne i trenera), zmiana hasła, reset hasła i wykryty replay refresh tokena.
+  Wcześniej kasowane były same refresh tokeny, więc otwarte okno działało do 15 minut — w testach ręcznych
+  wyglądało to na błąd, a przejęta sesja przeżywała zmianę hasła o kwadrans. Reset hasła generuje nową parę
+  tokenów **po** podbiciu wersji. Pilnuje `SessionRevocationIntegrationTest`.
 - OAuth2 Google (opcjonalny): aktywacja przez profil `oauth2` (`SPRING_PROFILES_ACTIVE=dev,oauth2`), wymaga `OAUTH2_GOOGLE_CLIENT_ID` + `OAUTH2_GOOGLE_CLIENT_SECRET` w `.env`
 
 > ⚠️ **Na produkcji Google jest WYŁĄCZONE, a przycisk bramkuje jedna flaga: `GOOGLE_LOGIN_ENABLED` w `frontend/src/config/features.ts`.** Backend OAuth istnieje od pierwszego szkieletu (2026-05-21) i ma testy, ale prod chodzi bez profilu `oauth2` i bez kluczy — więc `/oauth2/authorization/google` odpowiada tam **401**. Przycisk przez trzy miesiące nie miał żadnej bramki i był renderowany bezwarunkowo **na ekranie logowania i rejestracji**, czyli surowy JSON z błędem dostawał ktoś, kto właśnie zakładał konto. Tryb awarii jest cichy z czterech powodów naraz: w dev z profilem `oauth2` wszystko działa, testy OAuth są zielone, błąd widać wyłącznie po kliknięciu **tego** przycisku na prodzie (my logujemy się hasłem), a trafiają na niego głównie nowe osoby — czyli te, które nie mają jeszcze konta, żeby cokolwiek zgłosić.

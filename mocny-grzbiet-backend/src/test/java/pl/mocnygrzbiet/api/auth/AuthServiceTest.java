@@ -45,6 +45,7 @@ class AuthServiceTest {
     @Mock private MessageService msg;
     @Mock private PasswordPolicyValidator passwordPolicy;
     @Mock private InvitationService invitationService;
+    @Mock private pl.mocnygrzbiet.infrastructure.security.SessionRevoker sessionRevoker;
 
     @InjectMocks private AuthService authService;
 
@@ -529,7 +530,7 @@ class AuthServiceTest {
         assertEquals("Hasło zmienione", result.message());
         assertEquals("new-encoded", existingUser.getPasswordHash());
         assertTrue(authToken.isUsed());
-        verify(authTokenRepository).deleteByUserIdAndTokenType(existingUser.getId(), TokenType.REFRESH_TOKEN);
+        verify(sessionRevoker).revokeAll(existingUser);
         verify(authMailService).sendPasswordChangedNotification(existingUser);
     }
 

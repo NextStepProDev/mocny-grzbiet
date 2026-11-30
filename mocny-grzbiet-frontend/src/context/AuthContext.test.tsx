@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('react-i18next', () => ({
@@ -111,5 +111,57 @@ describe('AuthProvider session bootstrap', () => {
 
     await waitFor(() => expect(screen.getByText('user:trener@mocnygrzbiet.pl')).toBeInTheDocument())
     expect(hasTokens()).toBe(true)
+  })
+})
+
+function RefreshProbe() {
+  const { user, isLoading, refreshUser } = useAuth()
+  if (isLoading) return <span>loading</span>
+  return (
+    <>
+      <span>{user ? `marketing:${String(user.marketingConsent)}` : 'anonymous'}</span>
+      <button onClick={() => void refreshUser()}>refresh</button>
+    </>
+  )
+}
+
+describe('AuthProvider refreshUser', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    saveTokens({ accessToken: 'access', refreshToken: 'refresh', expiresIn: 900 })
+  })
+
+  afterEach(() => {
+    getCurrentUser.mockReset()
+  })
+
+  /**
+   * The route guards swap the whole page for a spinner while `isLoading` is up. A refresh after a
+   * save (the marketing switch in Settings) used to raise it, so the screen blanked and jumped.
+   */
+  it('shouldKeepThePageOnScreenWhileTheUserReloads', async () => {
+    getCurrentUser.mockResolvedValueOnce({ email: 'a@b.pl', preferredLanguage: 'pl', marketingConsent: false })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <AuthProvider>
+            <RefreshProbe />
+          </AuthProvider>
+        </ToastProvider>
+      </QueryClientProvider>,
+    )
+    await waitFor(() => expect(screen.getByText('marketing:false')).toBeInTheDocument())
+
+    let answer: (value: unknown) => void = () => {}
+    getCurrentUser.mockReturnValueOnce(new Promise(resolve => { answer = resolve }))
+    act(() => screen.getByText('refresh').click())
+
+    // The request is still in flight: the old page must still be there, not the spinner.
+    expect(screen.queryByText('loading')).not.toBeInTheDocument()
+    expect(screen.getByText('marketing:false')).toBeInTheDocument()
+
+    await act(async () => answer({ email: 'a@b.pl', preferredLanguage: 'pl', marketingConsent: true }))
+    expect(screen.getByText('marketing:true')).toBeInTheDocument()
   })
 })

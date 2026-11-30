@@ -12,13 +12,13 @@ import pl.mocnygrzbiet.api.admin.AdminUserDtos.*;
 import pl.mocnygrzbiet.api.trainingcalendar.TrainingPhotoService;
 import pl.mocnygrzbiet.config.AdminEmailConfig;
 import pl.mocnygrzbiet.domain.auth.AuthTokenRepository;
-import pl.mocnygrzbiet.domain.auth.TokenType;
 import pl.mocnygrzbiet.domain.user.User;
 import pl.mocnygrzbiet.domain.user.UserRepository;
 import pl.mocnygrzbiet.domain.user.UserRole;
 import pl.mocnygrzbiet.infrastructure.i18n.MessageService;
 import pl.mocnygrzbiet.infrastructure.mail.AdminUserMailService;
 import pl.mocnygrzbiet.infrastructure.security.JwtAuthenticationFilter;
+import pl.mocnygrzbiet.infrastructure.security.SessionRevoker;
 import pl.mocnygrzbiet.infrastructure.storage.FileStorageService;
 
 import java.util.List;
@@ -40,6 +40,7 @@ public class AdminUserService {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final MessageService msg;
     private final TrainingPhotoService trainingPhotoService;
+    private final SessionRevoker sessionRevoker;
 
     public AdminUserService(UserRepository userRepository,
                             AuthTokenRepository authTokenRepository,
@@ -48,7 +49,8 @@ public class AdminUserService {
                             FileStorageService fileStorageService,
                             JwtAuthenticationFilter jwtAuthenticationFilter,
                             MessageService msg,
-                            TrainingPhotoService trainingPhotoService) {
+                            TrainingPhotoService trainingPhotoService,
+                            SessionRevoker sessionRevoker) {
         this.userRepository = userRepository;
         this.authTokenRepository = authTokenRepository;
         this.adminEmailConfig = adminEmailConfig;
@@ -57,6 +59,7 @@ public class AdminUserService {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.msg = msg;
         this.trainingPhotoService = trainingPhotoService;
+        this.sessionRevoker = sessionRevoker;
     }
 
     @Transactional(readOnly = true)
@@ -197,17 +200,15 @@ public class AdminUserService {
     }
 
     /**
-     * Force-logout of a chosen user (e.g. a compromised account): deletes ALL their refresh tokens so
-     * no device can refresh, and evicts the JWT filter cache. Sessions drop to logged-out within ≤15 min
-     * (when access tokens expire) — not instant, not device-specific. Allowed against any user, admins
+     * Force-logout of a chosen user (e.g. a compromised account): every device loses its session on its
+     * next request (see {@link SessionRevoker}) — not device-specific. Allowed against any user, admins
      * included (a deliberate scenario, unlike delete which protects the super-admin).
      */
     @Transactional
     public void forceLogout(UUID targetId) {
         User target = userRepository.findById(targetId)
                 .orElseThrow(() -> new NotFoundException(msg.get("error.user.not.found")));
-        authTokenRepository.deleteByUserIdAndTokenType(target.getId(), TokenType.REFRESH_TOKEN);
-        jwtAuthenticationFilter.evictUser(target.getId());
+        sessionRevoker.revokeAll(target);
     }
 
     /**

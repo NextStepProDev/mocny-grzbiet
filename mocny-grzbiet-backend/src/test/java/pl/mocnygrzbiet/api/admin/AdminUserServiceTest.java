@@ -49,6 +49,7 @@ class AdminUserServiceTest {
     @Mock private JwtAuthenticationFilter jwtAuthenticationFilter;
     @Mock private MessageService msg;
     @Mock private pl.mocnygrzbiet.api.trainingcalendar.TrainingPhotoService trainingPhotoService;
+    @Mock private pl.mocnygrzbiet.infrastructure.security.SessionRevoker sessionRevoker;
 
     @InjectMocks private AdminUserService service;
 

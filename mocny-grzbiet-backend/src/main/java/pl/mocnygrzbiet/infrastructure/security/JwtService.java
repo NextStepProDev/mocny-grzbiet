@@ -25,6 +25,7 @@ public class JwtService {
     private static final String CLAIM_USER_ID = "userId";
     private static final String CLAIM_EMAIL = "email";
     private static final String CLAIM_ROLE = "role";
+    private static final String CLAIM_SESSION_VERSION = "sv";
     private static final String TOKEN_TYPE_ACCESS = "access";
     private static final String TOKEN_TYPE_REFRESH = "refresh";
 
@@ -61,6 +62,7 @@ public class JwtService {
             .claim(CLAIM_EMAIL, user.getEmail())
             .claim(CLAIM_ROLE, user.getRole().name())
             .claim("type", tokenType)
+            .claim(CLAIM_SESSION_VERSION, user.getSessionVersion())
             .issuedAt(Date.from(now))
             .expiration(Date.from(expiration))
             .signWith(secretKey)
@@ -133,6 +135,12 @@ public class JwtService {
     /** Whether these already-verified claims came from an access token. */
     public static boolean isAccessToken(Claims claims) {
         return TOKEN_TYPE_ACCESS.equals(claims.get("type", String.class));
+    }
+
+    /** The session version the token was issued under; 0 for a token from before the claim existed. */
+    public static int sessionVersionOf(Claims claims) {
+        Integer version = claims.get(CLAIM_SESSION_VERSION, Integer.class);
+        return version == null ? 0 : version;
     }
 
     /** The account these already-verified claims belong to. */
