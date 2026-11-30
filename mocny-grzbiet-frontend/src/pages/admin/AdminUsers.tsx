@@ -407,7 +407,8 @@ export function AdminUsers() {
         </div>
       )}
 
-      <Modal isOpen={emailOpen} onClose={() => setEmailOpen(false)} title={t('users.emailTitle')}>
+      {/* xl: a mail to everyone is written here, and the default width left about 50 characters a line. */}
+      <Modal size="xl" isOpen={emailOpen} onClose={() => setEmailOpen(false)} title={t('users.emailTitle')}>
         <form
           onSubmit={e => { e.preventDefault(); emailMutation.mutate() }}
           className="space-y-4"
@@ -462,7 +463,7 @@ export function AdminUsers() {
               required
               rows={8}
               onChange={e => setMessage(e.target.value)}
-              className={textareaClassLg}
+              className={clsx(textareaClassLg, 'sm:min-h-72')}
             />
           </div>
           <p className="text-xs text-surface-500">{t('users.emailSignatureHint')}</p>
