@@ -54,6 +54,7 @@ Jeśli zmiana dotyka któregoś punktu — otwórz wskazany plik **przed** pisan
 - Nowy kontroler = własna reguła w `RULES` albo świadomy wpis w allowliście `INTENTIONALLY_GENERIC`.
 - **Sesję kończy wyłącznie 401/403 od serwera.** 429, timeout ani błąd sieci — nigdy. Nierozpoznany błąd znaczy „nie wiem", a nie „wyloguj".
 - Hasło sprawdzane **przed** zgłoszeniem blokady konta (anty-enumeracja). Nie odwracać kolejności. Dotyczy obu blokad: czasowej po nieudanych logowaniach i trenerskiej (`blocked_at`).
+- **Koniec wszystkich sesji osoby idzie wyłącznie przez `SessionRevoker`** (V10, `users.session_version`): podbija wersję, którą niesie każdy access token, kasuje refresh tokeny i czyści cache filtra JWT — otwarte karty padają na **następnym** żądaniu, nie po 15 minutach. Samo `deleteByUserIdAndTokenType(…, REFRESH_TOKEN)` to stary błąd (do 30.11.2026 „wyloguj wszędzie” zostawiało drugie okno żywe). Pilnuje `SessionRevocationIntegrationTest`.
 - **Zablokowane konto (`blocked_at`) nie ma żadnej drogi do środka**: logowanie, odświeżenie sesji, Google, link do resetu hasła (nie jest wysyłany, a otwarte linki giną przy blokadzie) i filtr JWT (sesja pada na następnym żądaniu). Nowa ścieżka wejścia = sprawdzenie `isBlocked()`. Po roku (`User.BLOCKED_ACCOUNT_RETENTION`) konto usuwa się samo.
 - **Konto powstaje wyłącznie z zaproszenia** (`invitations`, V2). Każda nowa ścieżka zakładania konta (dziś: link z maila, Google) musi zużyć zaproszenie na ten adres — inaczej staje się obejściem. Pierwszy admin dostaje zaproszenie przy starcie produkcji (`AdminInvitationBootstrap`).
 - Google OAuth jest **wyłączone** flagą `GOOGLE_LOGIN_ENABLED` i **niewidoczne**: przy `false` ani strona logowania i rejestracji, ani polityka prywatności nie wspominają o Google (13.11.2026, decyzja Mateusza — Kacper: „hasło i mail na początek wystarczy”). Kod zostaje uśpiony. Kolejność włączania: klucze → profil `oauth2` → flaga; ta sama flaga przywraca przycisk i trzy fragmenty polityki, więc tego dnia zmienia się też data polityki.
@@ -140,7 +141,7 @@ CLAUDE.md · API.md · MIGRATIONS.md · DECISIONS-SECURITY.md · DECISIONS-TRAIN
 
 ## Baza danych — Flyway
 
-**Obecny stan: V9 (V1 schemat startowy, V2 zaproszenia, V3 materiały, V4 serie treningów, V5 dni wolne trenera, V6 blokada konta, V7 kolejka maili o zmianach w planie, V8 treningi wspólne, V9 wersja regulaminu; jeszcze nigdzie niewdrożone). Kolejna migracja: V10.**
+**Obecny stan: V10 (V1 schemat startowy, V2 zaproszenia, V3 materiały, V4 serie treningów, V5 dni wolne trenera, V6 blokada konta, V7 kolejka maili o zmianach w planie, V8 treningi wspólne, V9 wersja regulaminu, V10 wersja sesji; jeszcze nigdzie niewdrożone). Kolejna migracja: V11.**
 
 `V1__initial_schema.sql` to sklejka V1–V42 z Fire Academy bez tabel wyciętych funkcji — jak powstała
 i jak sprawdzono, że jest identyczna → [`MIGRATIONS.md`](MIGRATIONS.md).

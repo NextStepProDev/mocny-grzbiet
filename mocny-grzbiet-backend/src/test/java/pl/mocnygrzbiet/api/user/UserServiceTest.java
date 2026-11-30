@@ -10,7 +10,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import pl.mocnygrzbiet.api.NotFoundException;
 import pl.mocnygrzbiet.api.user.UserDtos.*;
 import pl.mocnygrzbiet.domain.auth.AuthTokenRepository;
-import pl.mocnygrzbiet.domain.auth.TokenType;
 import pl.mocnygrzbiet.domain.user.User;
 import pl.mocnygrzbiet.domain.user.UserRepository;
 import pl.mocnygrzbiet.domain.user.UserRole;
@@ -39,6 +38,7 @@ class UserServiceTest {
     @Mock private pl.mocnygrzbiet.infrastructure.security.PasswordPolicyValidator passwordPolicy;
     @Mock private pl.mocnygrzbiet.api.trainingcalendar.TrainingPhotoService trainingPhotoService;
     @Mock private PasswordAttempts passwordAttempts;
+    @Mock private pl.mocnygrzbiet.infrastructure.security.SessionRevoker sessionRevoker;
 
     @InjectMocks private UserService service;
 
@@ -102,7 +102,6 @@ class UserServiceTest {
         service.changePassword(userId, request);
 
         assertEquals("new-encoded", user.getPasswordHash());
-        verify(jwtAuthenticationFilter).evictUser(userId);
     }
 
     @Test
@@ -115,8 +114,8 @@ class UserServiceTest {
         // When
         service.changePassword(userId, new ChangePasswordRequest("OldPassword", "NewPassword123"));
 
-        // Then: every refresh token dies with the old password, so a stolen session cannot survive it
-        verify(authTokenRepository).deleteByUserIdAndTokenType(userId, TokenType.REFRESH_TOKEN);
+        // Then: every session dies with the old password, so a stolen one cannot survive it
+        verify(sessionRevoker).revokeAll(user);
     }
 
     @Test

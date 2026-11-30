@@ -22,6 +22,7 @@ import pl.mocnygrzbiet.infrastructure.mail.AuthMailService;
 import pl.mocnygrzbiet.infrastructure.mail.MailDispatcher;
 import pl.mocnygrzbiet.infrastructure.security.JwtService;
 import pl.mocnygrzbiet.infrastructure.security.PasswordPolicyValidator;
+import pl.mocnygrzbiet.infrastructure.security.SessionRevoker;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -64,6 +65,7 @@ public class AuthService {
     private final MessageService msg;
     private final PasswordPolicyValidator passwordPolicy;
     private final InvitationService invitationService;
+    private final SessionRevoker sessionRevoker;
 
     // One counter per recipient, both flows sharing it: the thing being rationed is somebody else's
     // inbox, not either endpoint. In memory on purpose — a restart resetting it costs nothing, and a
@@ -82,7 +84,8 @@ public class AuthService {
             AdminEmailConfig adminEmailConfig,
             MessageService msg,
             PasswordPolicyValidator passwordPolicy,
-            InvitationService invitationService) {
+            InvitationService invitationService,
+            SessionRevoker sessionRevoker) {
         this.userRepository = userRepository;
         this.authTokenRepository = authTokenRepository;
         this.passwordEncoder = passwordEncoder;
@@ -92,6 +95,7 @@ public class AuthService {
         this.msg = msg;
         this.passwordPolicy = passwordPolicy;
         this.invitationService = invitationService;
+        this.sessionRevoker = sessionRevoker;
     }
 
     /** The address behind an invitation link, so the form can show whom the account is for. */
@@ -309,8 +313,9 @@ public class AuthService {
         user.resetFailedLoginAttempts();
         authToken.markAsUsed();
 
-        // Invalidate all refresh tokens for this user (force re-login on all devices)
-        authTokenRepository.deleteByUserIdAndTokenType(user.getId(), TokenType.REFRESH_TOKEN);
+        // End every session (force re-login on all devices); before generateTokens below, so the new
+        // pair carries the new session version.
+        sessionRevoker.revokeAll(user);
 
         userRepository.save(user);
         authTokenRepository.save(authToken);
@@ -376,9 +381,9 @@ public class AuthService {
         authTokenRepository.findByTokenHashAndTokenType(tokenHash, TokenType.REFRESH_TOKEN)
             .filter(token -> token.getUsedAt() != null && token.getExpiresAt().isAfter(Instant.now()))
             .ifPresent(token -> {
-                UUID userId = token.getUser().getId();
-                log.warn("REFRESH-TOKEN-REUSE: rotated refresh token presented again, all sessions revoked for user {}", userId);
-                authTokenRepository.deleteByUserIdAndTokenType(userId, TokenType.REFRESH_TOKEN);
+                User user = token.getUser();
+                log.warn("REFRESH-TOKEN-REUSE: rotated refresh token presented again, all sessions revoked for user {}", user.getId());
+                sessionRevoker.revokeAll(user);
             });
     }
 

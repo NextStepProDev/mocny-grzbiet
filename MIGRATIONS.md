@@ -17,6 +17,7 @@
 | V7 | `training_change_notices`: kolejka maili o zmianach w planie (jeden wiersz na trening, pierwsza zmiana od ostatniego maila; bez FK do treningu, bo odwołanie przeżywa wiersz) |
 | V8 | `personal_trainings.group_id`: trening wspólny — wiersz na osobę, wspólny identyfikator sesji (bez limitu osób, kopia go nie dostaje) |
 | V9 | `users.terms_version`: którą wersję regulaminu ktoś zaakceptował (zmiana treści = nowa wersja w `TermsOfService` → ponowna akceptacja); dotychczasowe akceptacje oznaczone `2026-11-08` |
+| V10 | `users.session_version`: numer, który niesie każdy access token (claim `sv`); „wyloguj wszędzie”, zmiana i reset hasła, wylogowanie przez trenera i wykryty replay refresh tokena podbijają go (`SessionRevoker`), więc stare tokeny padają od razu, a nie po 15 minutach. Token bez claimu liczy się jako 0 |
 
 ## Jak powstała V1 (26.10.2026)
 
