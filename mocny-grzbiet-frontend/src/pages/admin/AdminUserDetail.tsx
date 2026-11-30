@@ -13,6 +13,10 @@ import { DeleteAccountDialog } from './DeleteAccountDialog'
 import clsx from 'clsx'
 import { todayIso } from '../../utils/calendarRange'
 
+// The action on each profile card sits beside its description. Without these the button shrank to
+// make room for a long description and its label broke onto two lines ("Zablokuj / konto").
+const CARD_ACTION = 'shrink-0 whitespace-nowrap'
+
 export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: () => void }) {
   const { t } = useTranslation('admin')
   const { showToast } = useToast()
@@ -157,7 +161,7 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
             <p className="text-sm text-surface-400 mt-0.5">{t('users.detail.exportDesc')}</p>
           </div>
         </div>
-        <Button variant="ghost" size="sm" loading={exportMutation.isPending}
+        <Button className={CARD_ACTION} variant="ghost" size="sm" loading={exportMutation.isPending}
           onClick={() => exportMutation.mutate()}>
           {t('users.detail.exportAction')}
         </Button>
@@ -174,7 +178,7 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
             </p>
           </div>
         </div>
-        <Button
+        <Button className={CARD_ACTION}
           variant={user.isAthlete ? 'ghost' : 'primary'}
           size="sm"
           loading={athleteMutation.isPending}
@@ -205,7 +209,7 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
               </p>
             </div>
           </div>
-          <Button
+          <Button className={CARD_ACTION}
             variant={user.blockedAt ? 'primary' : 'ghost'}
             size="sm"
             loading={blockMutation.isPending}
@@ -227,7 +231,7 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
             <p className="text-sm text-surface-400 mt-0.5">{t('users.detail.erasePlanDesc')}</p>
           </div>
         </div>
-        <Button variant="danger" size="sm" loading={eraseP1Mutation.isPending}
+        <Button className={CARD_ACTION} variant="danger" size="sm" loading={eraseP1Mutation.isPending}
           onClick={() => setConfirmErasePlan(true)}>
           {t('users.detail.erasePlanAction')}
         </Button>
@@ -245,7 +249,7 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
               <p className="text-sm text-surface-400 mt-0.5">{t('users.detail.deleteAccountDesc')}</p>
             </div>
           </div>
-          <Button variant="danger" size="sm" onClick={() => setConfirmDeleteAccount(true)}>
+          <Button className={CARD_ACTION} variant="danger" size="sm" onClick={() => setConfirmDeleteAccount(true)}>
             {t('users.detail.deleteAccountAction')}
           </Button>
         </div>

@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -121,7 +122,9 @@ export function MyAccountPage() {
             </h2>
             <p className="text-sm text-surface-400 mt-1.5">{t('settings.description')}</p>
           </div>
-          <Link to="/settings" className={buttonClass('secondary', 'sm')}>
+          {/* shrink-0 + nowrap: beside a long description the button was squeezed, and its label broke
+              onto two left-aligned lines. */}
+          <Link to="/settings" className={clsx(buttonClass('secondary', 'sm'), 'shrink-0 whitespace-nowrap')}>
             {t('settings.open')}
           </Link>
         </div>
