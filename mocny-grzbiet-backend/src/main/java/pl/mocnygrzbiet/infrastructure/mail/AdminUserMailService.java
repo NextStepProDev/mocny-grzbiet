@@ -112,7 +112,7 @@ public class AdminUserMailService {
     private String unsubscribeBlock(String unsubscribeToken) {
         String unsubscribeUrl = mail.siteUrl() + "/wypisz-sie?token=" + unsubscribeToken;
         return """
-                        <hr style="border: none; border-top: 1px solid #383838; margin: 24px 0 12px;" />
+                        <hr style="border: none; border-top: 1px solid #555555; margin: 24px 0 12px;" />
                         <p style="font-size: 12px; color: #b0b0b0; line-height: 1.6; margin: 0;">%s
                             <a href="%s" style="color: #ffffff;">%s</a>
                         </p>
