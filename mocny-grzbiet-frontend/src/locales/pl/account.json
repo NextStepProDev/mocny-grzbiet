@@ -9,5 +9,10 @@
     "phone": "Telefon",
     "noPhone": "—",
     "edit": "Edytuj dane"
+  },
+  "settings": {
+    "title": "Ustawienia konta",
+    "description": "Zmiana hasła, zdjęcie profilowe, wiadomości marketingowe, wylogowanie ze wszystkich urządzeń i usunięcie konta.",
+    "open": "Otwórz ustawienia"
   }
 }

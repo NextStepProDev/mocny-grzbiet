@@ -106,6 +106,9 @@
       "erasePlanTitle": "Usuń plan treningowy 1:1",
       "erasePlanDesc": "Trwale kasuje plan, cele, wiadomości, zdjęcia i notatki o tej osobie. Konto zostaje nietknięte.",
       "erasePlanAction": "Usuń plan",
+      "deleteAccountTitle": "Usuń konto",
+      "deleteAccountDesc": "Trwale kasuje konto razem z planem, celami, wiadomościami i zdjęciami tej osoby. Jeśli to tylko koniec współpracy, wystarczy blokada.",
+      "deleteAccountAction": "Usuń konto",
       "erasePlanMessage": "Trwale usunąć plan treningowy 1:1 osoby {{name}}? Zniknie cały plan, cele, wiadomości przy treningach, zdjęcia oraz Twoje notatki o tej osobie. Samo konto pozostanie bez zmian. Tej operacji nie da się cofnąć.",
       "erasePlanDone": "Plan treningowy 1:1 usunięty: treningi {{trainings}}, cele {{goals}}, notatki {{notes}}."
     }

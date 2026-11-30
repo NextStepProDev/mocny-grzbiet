@@ -172,7 +172,7 @@ Pełna lista endpointów wraz z pułapkami → [`API.md`](API.md).
 | `/` | HomePage | Wizytówka (brief, pkt 2): hero na cały ekran, O mnie, Czym się zajmuję, Z pracy, Umów trening (mail, telefon, adres). „O mnie” to tekst Kacpra dosłownie (poza „pacjent” → „podopieczny”, na jego prośbę z 08.11.2026), usługi zbudowane z niego; zdjęcia klienta w `public/images/` |
 | `/logowanie` · `/rejestracja` | LoginPage · RegisterPage | `/login`, `/register`, `/admin/login`, `/admin/register` → redirect tutaj; po zalogowaniu powrót na zapamiętaną ścieżkę. Rejestracja **tylko z linku w zaproszeniu** (`?token=`): bez niego sama informacja, adres konta z zaproszenia (pole tylko do odczytu) |
 | `/uzupelnij-profil` | ProfileCompletionPage | domknięcie konta po Google (brakujące pola + polityka prywatności + regulamin) |
-| `/moje-konto` | MyAccountPage | profil + kafelek planu treningowego (tylko `isAthlete`: licznik nowości i najbliższy trening — „dziś”, „jutro” albo dzień tygodnia z datą; zadania się nie liczą) |
+| `/moje-konto` | MyAccountPage | profil + karta „Ustawienia konta” (wejście do `/settings`: hasło, zgody, wylogowanie wszędzie, usunięcie konta) + kafelek planu treningowego (tylko `isAthlete`: licznik nowości i najbliższy trening — „dziś”, „jutro” albo dzień tygodnia z datą; zadania się nie liczą) |
 | `/moje-konto/plan-treningowy` | MyTrainingCalendarPage | strefa podopiecznego: zgoda art. 9 → cele, kalendarz, wiadomości, statystyki |
 | `/settings` | SettingsPage | avatar, dane, hasło, zgoda marketingowa, usunięcie konta |
 | `/polityka-prywatnosci` | PrivacyPolicyPage | polityka prywatności z danymi administratora |

@@ -60,3 +60,16 @@ describe('MyAccountPage — plan tile', () => {
     expect(screen.queryByText(/my\.tileNext/)).toBeNull()
   })
 })
+
+// Manual testing, 30.11.2026: "log out everywhere" was only behind the "Edytuj dane" button.
+describe('MyAccountPage — settings card', () => {
+  beforeEach(() => getSummary.mockReset())
+
+  it('shouldOfferAWayToTheAccountSettingsOfItsOwn', async () => {
+    getSummary.mockResolvedValue({ unreadCount: 0, deletedCount: 0, nextTrainingDate: null })
+    renderPage()
+
+    expect(await screen.findByRole('heading', { name: 'settings.title' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'settings.open' })).toHaveAttribute('href', '/settings')
+  })
+})
