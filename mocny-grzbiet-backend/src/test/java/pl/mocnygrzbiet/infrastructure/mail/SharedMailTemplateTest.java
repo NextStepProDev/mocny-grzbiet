@@ -32,7 +32,7 @@ class SharedMailTemplateTest {
 
     /** The 600px shell — the part every branded email must have in common. */
     private static final String SHELL =
-            "<div style=\"max-width: 600px; margin: 0 auto; background-color: #1b1b1b;"
+            "<div style=\"max-width: 600px; margin: 0 auto; background-color: #383838;"
                     + " border-radius: 16px; overflow: hidden;\">";
 
     /** The brand travels as text in the header, beside the inline logo (see BrandedMailSender). */

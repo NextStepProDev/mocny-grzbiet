@@ -18,7 +18,9 @@ import pl.mocnygrzbiet.infrastructure.i18n.MessageService;
  * at all still shows the brand. It asks
  * for the site's poster face (Anton) and falls back to Impact, then Arial Black: most clients load
  * no web fonts, Impact is the condensed heavy face most desktops have, and Arial Black keeps the
- * name heavy where Impact is missing. Colours follow the site's graphite.
+ * name heavy where Impact is missing. Colours are the LIGHTER end of the site's graphite (Mateusz,
+ * 01.12.2026: the darkest shades read as one black slab): page #2a2a2a, header #212121, card #383838.
+ * Content colours are chosen against that card — a rule or border in #383838 vanishes on it.
  * <p>
  * Sending delegates to {@link MailDispatcher}, so every email gets the same retrying on transient SMTP
  * failures.
@@ -71,9 +73,9 @@ public class BrandedMailSender {
                 : content;
         return """
             <html>
-            <body style="font-family: Arial, sans-serif; background-color: #141414; color: #e3e3e3; padding: 20px; margin: 0;">
-                <div style="max-width: 600px; margin: 0 auto; background-color: #1b1b1b; border-radius: 16px; overflow: hidden;">
-                    <div style="background-color: #141414; padding: 24px 30px; border-bottom: 1px solid #2a2a2a;">
+            <body style="font-family: Arial, sans-serif; background-color: #2a2a2a; color: #e3e3e3; padding: 20px; margin: 0;">
+                <div style="max-width: 600px; margin: 0 auto; background-color: #383838; border-radius: 16px; overflow: hidden;">
+                    <div style="background-color: #212121; padding: 24px 30px; border-bottom: 1px solid #555555;">
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto;">
                             <tr>
                                 <td style="vertical-align: middle; padding-right: 14px;"><a href="%s"><img src="cid:%s" width="48" height="48" alt="" style="display: block; border: 0;" /></a></td>
@@ -83,11 +85,11 @@ public class BrandedMailSender {
                     </div>
                     <div style="padding: 30px;">
                         %s
-                        <hr style="border: none; border-top: 1px solid #383838; margin: 24px 0 16px;" />
-                        <p style="font-size: 12px; color: #b0b0b0; text-align: center; margin: 4px 0;">
+                        <hr style="border: none; border-top: 1px solid #555555; margin: 24px 0 16px;" />
+                        <p style="font-size: 12px; color: #d4d4d4; text-align: center; margin: 4px 0;">
                             <a href="%s" style="color: #ffffff; text-decoration: underline;">%s</a>
                         </p>
-                        <p style="font-size: 12px; color: #b0b0b0; text-align: center; margin: 4px 0;">%s</p>
+                        <p style="font-size: 12px; color: #d4d4d4; text-align: center; margin: 4px 0;">%s</p>
                     </div>
                 </div>
             </body>
