@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -160,6 +161,70 @@ class MailDispatcherTest {
             }
         } else {
             out.add(part);
+        }
+    }
+
+    // --- The logo in the header travels inside the message ---
+
+    /** Finds a body part by its Content-ID anywhere in the (nested) multipart tree. */
+    private static jakarta.mail.@org.jspecify.annotations.Nullable Part findByContentId(jakarta.mail.Part part, String cid) throws Exception {
+        if (part instanceof jakarta.mail.internet.MimePart mime && ("<" + cid + ">").equals(mime.getContentID())) {
+            return part;
+        }
+        if (part.getContent() instanceof jakarta.mail.Multipart multipart) {
+            for (int i = 0; i < multipart.getCount(); i++) {
+                jakarta.mail.Part found = findByContentId(multipart.getBodyPart(i), cid);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Mail clients block images fetched from the web, so the header logo rides along as an inline part
+     * that the HTML points at with cid: — shown at once, and from a dev server too.
+     */
+    @Test
+    void shouldAttachTheLogoInlineWhenTheHtmlShowsIt() throws Exception {
+        var captor = ArgumentCaptor.forClass(MimeMessage.class);
+
+        dispatcher.sendHtml("to@test.com", "Temat", "<img src=\"cid:" + BrandedMailSender.LOGO_CID + "\"/><p>Treść</p>");
+
+        verify(mailSender).send(captor.capture());
+        MimeMessage sent = captor.getValue();
+        sent.saveChanges();
+        jakarta.mail.Part logo = findByContentId(sent, BrandedMailSender.LOGO_CID);
+        assertNotNull(logo, "the logo is not attached");
+        assertEquals("image/png", logo.getContentType().split(";")[0].trim().toLowerCase());
+        assertEquals(new org.springframework.core.io.ClassPathResource(BrandedMailSender.LOGO_RESOURCE).contentLength(),
+                logo.getInputStream().readAllBytes().length);
+    }
+
+    @Test
+    void shouldAttachNoLogoToHtmlThatDoesNotShowIt() throws Exception {
+        var captor = ArgumentCaptor.forClass(MimeMessage.class);
+
+        dispatcher.sendHtml("to@test.com", "Temat", "<p>Treść</p>");
+
+        verify(mailSender).send(captor.capture());
+        MimeMessage sent = captor.getValue();
+        sent.saveChanges();
+        assertNull(findByContentId(sent, BrandedMailSender.LOGO_CID));
+    }
+
+    /**
+     * A missing logo would not fail one mail but every mail: the part is read while sending, so the
+     * send throws, retries and gives up. The file must ship, and be the PNG the header is sized for.
+     */
+    @Test
+    void shouldShipTheLogoAsA96PixelPng() throws Exception {
+        var resource = new org.springframework.core.io.ClassPathResource(BrandedMailSender.LOGO_RESOURCE);
+        assertTrue(resource.exists(), "mail logo missing from the classpath");
+        try (var in = resource.getInputStream()) {
+            var image = javax.imageio.ImageIO.read(in);
+            assertNotNull(image, "mail logo is not a readable image");
+            assertEquals(96, image.getWidth());
+            assertEquals(96, image.getHeight());
         }
     }
 }

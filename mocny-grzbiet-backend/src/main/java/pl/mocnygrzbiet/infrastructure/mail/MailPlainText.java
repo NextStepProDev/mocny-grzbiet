@@ -43,8 +43,8 @@ final class MailPlainText {
     static String fromHtml(String html) {
         String text = INVISIBLE_BLOCKS.matcher(html).replaceAll("");
         // Images go first: a logo is an <a> wrapping only an <img>, and with the image gone that
-        // link has no words and is dropped instead of becoming a bare URL at the top. (The header
-        // brand is text today; this keeps a future image logo from changing the plain part.)
+        // link has no words and is dropped instead of becoming a bare URL at the top. The shared
+        // header has exactly that: the inline logo, linked, beside the brand name as text.
         text = IMAGE.matcher(text).replaceAll("");
         text = replaceLinks(text);
         text = LINE_BREAK.matcher(text).replaceAll(BREAK);

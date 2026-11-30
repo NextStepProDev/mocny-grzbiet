@@ -35,7 +35,7 @@ class SharedMailTemplateTest {
             "<div style=\"max-width: 600px; margin: 0 auto; background-color: #1b1b1b;"
                     + " border-radius: 16px; overflow: hidden;\">";
 
-    /** The brand travels as text in the header, not as an image (see BrandedMailSender). */
+    /** The brand travels as text in the header, beside the inline logo (see BrandedMailSender). */
     private static final String BRAND = BrandedMailSender.BRAND_NAME;
 
     @Mock private MailDispatcher mailDispatcher;
@@ -67,6 +67,8 @@ class SharedMailTemplateTest {
     private static void assertBranded(String html) {
         assertTrue(html.contains(SHELL), "email does not use the shared 600px shell");
         assertTrue(html.contains(BRAND), "email does not carry the brand name");
+        // The logo sits beside the name, attached inline (MailDispatcher), never fetched from the web.
+        assertTrue(html.contains("src=\"cid:" + BrandedMailSender.LOGO_CID + "\""), "email header carries no logo");
     }
 
     @Test
@@ -100,5 +102,14 @@ class SharedMailTemplateTest {
         String html = sent();
         assertFalse(html.contains("email.regards"),
                 "the shell added a sign-off to a message that already carries one");
+    }
+
+    /** The plain-text twin is derived from this HTML: the logo must leave nothing in it. */
+    @Test
+    void logoLeavesNoTraceInThePlainTextPart() {
+        String plain = MailPlainText.fromHtml(sender().template("<p>Treść</p>"));
+
+        assertFalse(plain.contains("cid:"), plain);
+        assertTrue(plain.contains(BRAND), plain);
     }
 }

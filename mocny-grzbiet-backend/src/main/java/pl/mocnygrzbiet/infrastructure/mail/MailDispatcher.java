@@ -4,6 +4,8 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -28,6 +30,7 @@ public class MailDispatcher {
     private static final int DEFAULT_MAX_ATTEMPTS = 3;
     // Delays (ms) BEFORE subsequent attempts: before the 2nd attempt, before the 3rd attempt.
     private static final long[] DEFAULT_BACKOFF_MS = {2_000L, 5_000L};
+    private static final Resource LOGO = new ClassPathResource(BrandedMailSender.LOGO_RESOURCE);
 
     private final JavaMailSender mailSender;
     private final AppConfig appConfig;
@@ -87,6 +90,11 @@ public class MailDispatcher {
                     helper.setText(plain, htmlBody);
                 } else {
                     helper.setText(htmlBody, true);
+                }
+                // After setText, as Spring requires for inline parts. Only for HTML that shows the logo,
+                // so a message built outside the shared shell carries no stray attachment.
+                if (htmlBody.contains("cid:" + BrandedMailSender.LOGO_CID)) {
+                    helper.addInline(BrandedMailSender.LOGO_CID, LOGO, "image/png");
                 }
                 helper.setFrom(appConfig.getMail().getFrom());
                 if (unsubscribeUrl != null) {
