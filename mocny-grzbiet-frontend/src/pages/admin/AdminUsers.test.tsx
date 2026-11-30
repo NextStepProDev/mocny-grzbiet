@@ -87,6 +87,46 @@ describe('AdminUsers', () => {
     mockUser = { id: 'me', superAdmin: false }
   })
 
+  // Mateusz, 30.11.2026: having to press Enter felt broken — the list follows the typing instead,
+  // one request per pause rather than one per letter.
+  it('searches as you type, without Enter, once per pause', async () => {
+    const user = userEvent.setup()
+    const api = await renderPage([regular])
+    await screen.findByText('Jan Kowalski')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Szukaj' }), 'kow')
+
+    await waitFor(() => expect(api.getUsers).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'kow', page: 0 })))
+    const searches = vi.mocked(api.getUsers).mock.calls.map(([params]) => params?.search)
+    expect(searches).not.toContain('k')
+    expect(searches).not.toContain('ko')
+  })
+
+  it('keeps the table on screen while new search results load', async () => {
+    const user = userEvent.setup()
+    const api = await renderPage([regular])
+    await screen.findByText('Jan Kowalski')
+    vi.mocked(api.getUsers).mockReturnValue(new Promise(() => {}))
+
+    await user.type(screen.getByRole('searchbox', { name: 'Szukaj' }), 'kow{Enter}')
+
+    await waitFor(() => expect(api.getUsers).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'kow' })))
+    expect(screen.getByText('Jan Kowalski')).toBeInTheDocument()
+    // ...but out of reach: the search cleared the selection, and ticking a row that may not be in the
+    // new results would put an invisible person on "send to selected".
+    expect(screen.getByRole('table', { hidden: true }).closest('[inert]')).not.toBeNull()
+  })
+
+  it('makes the table usable again once the new results are in', async () => {
+    const user = userEvent.setup()
+    await renderPage([regular])
+    await screen.findByText('Jan Kowalski')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Szukaj' }), 'kow{Enter}')
+
+    await waitFor(() => expect(screen.getByRole('table').closest('[inert]')).toBeNull())
+  })
+
   it('renders the user list', async () => {
     await renderPage([regular, plainAdmin])
     expect(await screen.findByText('Jan Kowalski')).toBeInTheDocument()

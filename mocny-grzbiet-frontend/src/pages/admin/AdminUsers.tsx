@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import clsx from 'clsx'
 import { useTranslation } from 'react-i18next'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Users, Search, Mail, MailCheck, MailX, Trash2, LogOut, ShieldCheck, ShieldMinus, BadgeCheck, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ChevronsUpDown } from 'lucide-react'
 import { adminApi, type EmailAudience } from '../../api/admin'
 import { Button } from '../../components/ui/Button'
@@ -13,10 +13,12 @@ import { useAuth } from '../../context/AuthContext'
 import { AdminUserDetail } from './AdminUserDetail'
 import { AdminInvitations } from './AdminInvitations'
 import type { AdminUser } from '../../types'
-import { inputClassLg, textareaClassLg } from '../../utils/fieldClass'
+import { inputClassLg, inputClassWithIcon, textareaClassLg } from '../../utils/fieldClass'
 
 type SortField = 'name' | 'email' | 'role' | 'marketing' | 'created'
 type SortDir = 'asc' | 'desc'
+
+const SEARCH_DEBOUNCE_MS = 300
 
 export function AdminUsers() {
   const { t } = useTranslation('admin')
@@ -47,6 +49,9 @@ export function AdminUsers() {
   const usersQuery = useQuery({
     queryKey: ['admin-users', search, page, sortField, sortDir],
     queryFn: () => adminApi.getUsers({ search: search || undefined, page, sort: sortField, direction: sortDir }),
+    // Search runs as you type, so every pause is a new key: without this the table would blink to a
+    // spinner on each one instead of staying put until the new results arrive.
+    placeholderData: keepPreviousData,
   })
 
   const users = usersQuery.data?.content ?? []
@@ -111,11 +116,29 @@ export function AdminUsers() {
   const knownRecipientCount = audience === 'ALL' ? totalElements : audience === 'SELECTED' ? selectedCount : null
   const canSend = audience === 'MARKETING' || (knownRecipientCount ?? 0) > 0
 
-  const handleSearch = (e: FormEvent) => {
-    e.preventDefault()
-    setSearch(searchInput.trim())
+  const applySearch = (value: string) => {
+    if (value === search) return
+    setSearch(value)
     setPage(0)
     setSelected(new Set())
+  }
+
+  // Results follow the typing (Mateusz, 30.11.2026: having to press Enter felt broken), after a short
+  // pause so a name is one request, not one per letter. Enter still applies it at once.
+  useEffect(() => {
+    const value = searchInput.trim()
+    if (value === search) return
+    const timer = setTimeout(() => {
+      setSearch(value)
+      setPage(0)
+      setSelected(new Set())
+    }, SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [searchInput, search])
+
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault()
+    applySearch(searchInput.trim())
   }
 
   const toggleOne = (id: string) => {
@@ -178,20 +201,16 @@ export function AdminUsers() {
       <AdminInvitations />
 
       <div className="rounded-2xl border border-white/[0.07] bg-surface-900 p-4 sm:p-6 mb-6">
-        <form onSubmit={handleSearch} className="flex gap-3">
+        <form onSubmit={handleSearch} role="search" className="relative">
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-surface-500" />
           <input
-            type="text"
+            type="search"
             value={searchInput}
             onChange={e => setSearchInput(e.target.value)}
             placeholder={t('users.searchPlaceholder')}
-            // min-w-0: a text input's intrinsic width (~20 characters) is a flex item's floor, and on a
-            // phone that pushed the button past the card's edge.
-            className={`min-w-0 flex-1 ${inputClassLg}`}
+            aria-label={t('users.search')}
+            className={inputClassWithIcon}
           />
-          <Button type="submit" variant="secondary" loading={usersQuery.isFetching}>
-            <Search className="w-4 h-4" />
-            {t('users.search')}
-          </Button>
         </form>
 
         <div className="flex flex-wrap items-center gap-3 mt-4">
@@ -221,7 +240,13 @@ export function AdminUsers() {
         ) : users.length === 0 ? (
           <p className="text-surface-500 text-sm p-6">{t('users.noResults')}</p>
         ) : (
-          <div className={clsx('overflow-x-auto transition-opacity', usersQuery.isFetching && 'opacity-60')}>
+          // inert while the rows belong to the previous query (search, page or sort still loading): a
+          // search clears the selection, and a tick on a stale row would pick someone the new results
+          // may not show — and "send to selected" would still mail them.
+          <div
+            className={clsx('overflow-x-auto transition-opacity', usersQuery.isFetching && 'opacity-60')}
+            inert={usersQuery.isPlaceholderData}
+          >
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-white/[0.07] text-left text-surface-400">
