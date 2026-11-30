@@ -11,8 +11,11 @@ import pl.mocnygrzbiet.infrastructure.i18n.MessageService;
  * messages ({@link AdminUserMailService}). One skeleton, so restyling is one edit and no class of
  * emails can quietly look different.
  * <p>
- * The header carries the brand name as TEXT, not an image, even though the site now has a logo: mail
- * clients block remote images by default, so text is what most recipients would see first. It asks
+ * The header carries the round logo beside the brand name. The logo is not fetched from the site: mail
+ * clients block remote images by default (and a dev server's localhost is unreachable from a mailbox),
+ * so {@link MailDispatcher} attaches it to the message as an inline part, {@code cid:} {@link #LOGO_CID},
+ * which clients show straight away. The name stays TEXT beside it, so a client that shows no images
+ * at all still shows the brand. It asks
  * for the site's poster face (Anton) and falls back to Impact, then Arial Black: most clients load
  * no web fonts, Impact is the condensed heavy face most desktops have, and Arial Black keeps the
  * name heavy where Impact is missing. Colours follow the site's graphite.
@@ -24,6 +27,10 @@ import pl.mocnygrzbiet.infrastructure.i18n.MessageService;
 public class BrandedMailSender {
 
     static final String BRAND_NAME = "Mocny Grzbiet";
+    /** Content-ID of the logo; a message whose HTML points at it gets {@link #LOGO_RESOURCE} attached. */
+    static final String LOGO_CID = "mg-logo";
+    /** White on transparent, 96 px for a 48 px slot (sharp on high-density screens), rendered from logo.svg. */
+    static final String LOGO_RESOURCE = "mail/logo.png";
 
     private final MailDispatcher mailDispatcher;
     private final AppConfig appConfig;
@@ -66,8 +73,13 @@ public class BrandedMailSender {
             <html>
             <body style="font-family: Arial, sans-serif; background-color: #141414; color: #e3e3e3; padding: 20px; margin: 0;">
                 <div style="max-width: 600px; margin: 0 auto; background-color: #1b1b1b; border-radius: 16px; overflow: hidden;">
-                    <div style="background-color: #141414; padding: 28px 30px; text-align: center; border-bottom: 1px solid #2a2a2a;">
-                        <a href="%s" style="color: #ffffff; text-decoration: none; font-family: Anton, Impact, 'Arial Black', sans-serif; font-size: 28px; font-weight: normal; letter-spacing: 4px; text-transform: uppercase;">%s</a>
+                    <div style="background-color: #141414; padding: 24px 30px; border-bottom: 1px solid #2a2a2a;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto;">
+                            <tr>
+                                <td style="vertical-align: middle; padding-right: 14px;"><a href="%s"><img src="cid:%s" width="48" height="48" alt="" style="display: block; border: 0;" /></a></td>
+                                <td style="vertical-align: middle;"><a href="%s" style="color: #ffffff; text-decoration: none; font-family: Anton, Impact, 'Arial Black', sans-serif; font-size: 28px; font-weight: normal; letter-spacing: 4px; text-transform: uppercase;">%s</a></td>
+                            </tr>
+                        </table>
                     </div>
                     <div style="padding: 30px;">
                         %s
@@ -80,7 +92,7 @@ public class BrandedMailSender {
                 </div>
             </body>
             </html>
-            """.formatted(siteUrl, BRAND_NAME, body,
+            """.formatted(siteUrl, LOGO_CID, siteUrl, BRAND_NAME, body,
                     siteUrl, msg.get("email.footer.visit"), msg.get("email.footer"));
     }
 

@@ -186,8 +186,11 @@ Marka (`Brand.tsx`): okrągłe logo klienta (`public/logo.svg`) + napis „Mocny
 nieczytelny w rozmiarze nawigacji. `logo.svg` to obrys (`potrace`) wyrenderowanego PDF-u klienta, biały, bo strona jest
 zawsze ciemna; konwersja `pdftocairo -svg` dawała 300 KB ścieżek i 70 masek. Ikony aplikacji i `og-default.png` mają
 pełne logo na grafitowym tle, a favicona monogram „MG” w Antonie jako krzywe: logo w 32 px zlewa się w plamę,
-a przeglądarka nie ładuje czcionek do favicony. Maile: nagłówek „Mocny Grzbiet” prosi o Antona, a programy pocztowe
-bez czcionek webowych dostają Impact albo Arial Black. Zdjęcia do repo (publiczne) idą przeskalowane i **bez
+a przeglądarka nie ładuje czcionek do favicony. Maile: nagłówek ma okrągłe logo obok napisu „Mocny Grzbiet” (od 01.12.2026). Logo jedzie **w samym mailu** jako
+część inline (`cid:mg-logo`, `src/main/resources/mail/logo.png`, 96 px biały na przezroczystym, wyrenderowany z `logo.svg`),
+bo obrazki z sieci programy pocztowe blokują, a `localhost` z dev jest dla skrzynki nieosiągalny; dołącza je
+`MailDispatcher`, gdy HTML go używa. Brak pliku w paczce = **żaden** mail nie wychodzi (pilnuje `MailDispatcherTest`).
+Napis prosi o Antona, a programy pocztowe bez czcionek webowych dostają Impact albo Arial Black. Zdjęcia do repo (publiczne) idą przeskalowane i **bez
 metadanych EXIF/GPS**; `src/config/site.test.ts` pilnuje, że pliki z `HOME_PHOTOS` istnieją i mają opisy.
 
 ---
