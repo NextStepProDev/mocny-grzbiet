@@ -7,12 +7,23 @@ export type ProfileField = 'firstName' | 'lastName' | 'phone'
 // and its gate will compute the missing fields automatically.
 export const REQUIRED_PROFILE_FIELDS: ProfileField[] = ['firstName', 'lastName', 'phone']
 
-/** Returns the list of required profile fields the user has not yet filled in. */
+/** The server's minimum for a first and last name (`UpdateUserRequest`, `RegisterRequest`). */
+export const NAME_MIN_LENGTH = 3
+
+/**
+ * Returns the required profile fields the user still has to fill in — empty ones, and names the
+ * server would refuse. Google sends names with no length rule ("Ed"), and the profile save resends
+ * them, so a short name not asked for here made every save fail on a field the form never showed.
+ */
 export function getMissingProfileFields(
   user: Pick<User, 'firstName' | 'lastName' | 'phone'> | null | undefined
 ): ProfileField[] {
   if (!user) return []
-  return REQUIRED_PROFILE_FIELDS.filter((field) => !(user[field] ?? '').trim())
+  return REQUIRED_PROFILE_FIELDS.filter((field) => {
+    const value = (user[field] ?? '').trim()
+    if (!value) return true
+    return (field === 'firstName' || field === 'lastName') && value.length < NAME_MIN_LENGTH
+  })
 }
 
 // Google accounts also land here to accept the privacy policy (GDPR) and the terms of service —

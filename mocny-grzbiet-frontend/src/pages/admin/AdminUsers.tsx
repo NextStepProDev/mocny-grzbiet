@@ -15,6 +15,7 @@ import { AdminUserDetail } from './AdminUserDetail'
 import { AdminInvitations } from './AdminInvitations'
 import { DeleteAccountDialog } from './DeleteAccountDialog'
 import type { AdminUser } from '../../types'
+import { invalidateUserAccountChange } from '../../utils/userInvalidation'
 import { inputClassLg, inputClassWithIcon, textareaClassLg } from '../../utils/fieldClass'
 
 type SortField = 'name' | 'email' | 'role' | 'marketing' | 'created'
@@ -60,17 +61,17 @@ export function AdminUsers() {
   const totalPages = usersQuery.data?.totalPages ?? 0
   const allSelected = users.length > 0 && users.every(u => selected.has(u.id))
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['admin-users'] })
+  const invalidate = (userId: string) => invalidateUserAccountChange(queryClient, userId)
 
   const promoteMutation = useMutation({
     mutationFn: (id: string) => adminApi.promoteUser(id),
-    onSuccess: () => { showToast(t('users.promoteSuccess')); invalidate() },
+    onSuccess: (_, id) => { showToast(t('users.promoteSuccess')); void invalidate(id) },
     onError: (e: Error) => showToast(e.message, 'error'),
   })
 
   const demoteMutation = useMutation({
     mutationFn: (id: string) => adminApi.demoteUser(id),
-    onSuccess: () => { showToast(t('users.demoteSuccess')); invalidate() },
+    onSuccess: (_, id) => { showToast(t('users.demoteSuccess')); void invalidate(id) },
     onError: (e: Error) => showToast(e.message, 'error'),
   })
 

@@ -252,6 +252,11 @@ export interface AthleteGoal {
   targetDate: string | null
   achievedAt: string | null
   /**
+   * When the coach recorded the achievement (an instant). `achievedAt` is back-datable, so the week of
+   * celebration counts from this one. Optional: older payloads and test fixtures do not carry it.
+   */
+  achievementRecordedAt?: string | null
+  /**
    * Set since the client last opened the plan. Absent for the coach — a goal they wrote is never
    * news to them, so the field is missing from their JSON rather than false, same as `overtraining`.
    */

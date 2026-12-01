@@ -127,6 +127,9 @@ export function TrainingCalendar({ adapter }: { adapter: TrainingCalendarAdapter
       void queryClient.invalidateQueries({ queryKey: ['user', 'my-training', 'summary'], refetchType: 'none' })
       void queryClient.invalidateQueries({ queryKey: ['admin', 'athletes'], refetchType: 'none' })
     },
+    // Deliberately silent: a background bookkeeping write nobody asked for. A failure only leaves
+    // the dots lit until the next visit retries it — not worth a red toast over the calendar.
+    onError: () => {},
   })
 
   // Once per WINDOW PER PERSON, not once per mount. A single flag would report the first page and

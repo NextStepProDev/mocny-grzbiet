@@ -63,4 +63,37 @@ describe('GoalsBoard', () => {
 
     expect(await screen.findByRole('dialog', { name: 'Nowy cel' })).toBeInTheDocument()
   })
+
+  it('shouldCelebrateFromWhenTheCoachRecordedItNotFromTheBackDatedDay', async () => {
+    // The coach ticks goals off days late and back-dates them to the real day. Counted from that
+    // day, a goal recorded ten days late was never celebrated at all.
+    vi.mocked(adminApi.getAthleteGoals).mockResolvedValue({
+      active: [],
+      achieved: [goal({
+        achievedAt: addDaysIso(todayIso(), -10),
+        achievementRecordedAt: new Date().toISOString(),
+      })],
+    })
+    renderBoard()
+
+    expect(await screen.findByText('Podciągnięcie x10')).toBeInTheDocument()
+  })
+
+  it('shouldLetTheGoalRecordedLastHoldTheCard', async () => {
+    // Two fresh goals on one horizon: the card shows the one just recorded, not the one with the
+    // later back-dated day — the trophy case keeps the true dates.
+    vi.mocked(adminApi.getAthleteGoals).mockResolvedValue({
+      active: [],
+      achieved: [
+        goal({ id: 'g1', content: 'Starszy wpis', achievedAt: addDaysIso(todayIso(), -1),
+          achievementRecordedAt: new Date(Date.now() - 2 * 86_400_000).toISOString() }),
+        goal({ id: 'g2', content: 'Wpisany dziś', achievedAt: addDaysIso(todayIso(), -6),
+          achievementRecordedAt: new Date().toISOString() }),
+      ],
+    })
+    renderBoard()
+
+    expect(await screen.findByText('Wpisany dziś')).toBeInTheDocument()
+    expect(screen.queryByText('Starszy wpis')).not.toBeInTheDocument()
+  })
 })

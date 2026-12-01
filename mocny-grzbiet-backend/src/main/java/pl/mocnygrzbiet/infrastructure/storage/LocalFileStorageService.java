@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -53,13 +54,13 @@ public class LocalFileStorageService implements FileStorageService {
         }
 
         String contentType = file.getContentType();
-        if (contentType == null || !policy.allowedContentTypes().contains(contentType.toLowerCase())) {
+        if (contentType == null || !policy.allowedContentTypes().contains(contentType.toLowerCase(Locale.ROOT))) {
             throw new IllegalArgumentException("Niedozwolony typ pliku. Dozwolone: " + describe(policy));
         }
 
         String originalFilename = file.getOriginalFilename();
         String extension = originalFilename != null && originalFilename.contains(".")
-            ? originalFilename.substring(originalFilename.lastIndexOf('.')).toLowerCase()
+            ? originalFilename.substring(originalFilename.lastIndexOf('.')).toLowerCase(Locale.ROOT)
             : "";
         if (!policy.allowedExtensions().contains(extension)) {
             throw new IllegalArgumentException(
@@ -107,7 +108,7 @@ public class LocalFileStorageService implements FileStorageService {
 
     private static String describe(StorePolicy policy) {
         return policy.allowedContentTypes().stream()
-            .map(type -> type.replace("image/", "").toUpperCase())
+            .map(type -> type.replace("image/", "").toUpperCase(Locale.ROOT))
             .sorted()
             .collect(Collectors.joining(", "));
     }

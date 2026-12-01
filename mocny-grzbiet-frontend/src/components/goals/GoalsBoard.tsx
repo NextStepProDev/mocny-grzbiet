@@ -64,6 +64,16 @@ function HorizonLabel({ horizon, className }: { horizon: GoalHorizon; className?
 /** A freshly reached goal keeps its card for a week before the slot goes back to "set a new one". */
 const CELEBRATION_DAYS = 7
 
+/**
+ * The moment the week of celebration counts from: when the coach RECORDED the achievement, not the
+ * back-datable day it happened. Counted from that day, a goal ticked off ten days late was never
+ * celebrated at all. Falls back to the day for a payload without the instant.
+ */
+function celebratedSince(goal: AthleteGoal): Date | null {
+  if (goal.achievementRecordedAt) return new Date(goal.achievementRecordedAt)
+  return goal.achievedAt ? parseISO(goal.achievedAt) : null
+}
+
 
 /**
  * Three goal cards above the calendar, plus the trophy case behind them.
@@ -118,9 +128,17 @@ export function GoalsBoard({ athleteId }: { athleteId: string | null }) {
     return null
   }
 
-  /** Achieved within the celebration window still occupies its horizon's card. */
-  const celebrating = goals.achieved.filter(g =>
-    g.achievedAt != null && differenceInCalendarDays(parseISO(today), parseISO(g.achievedAt)) <= CELEBRATION_DAYS)
+  /**
+   * Achieved within the celebration window still occupies its horizon's card — the one recorded
+   * LAST, when two are fresh on one horizon. The server lists by achieved day (the trophy case's
+   * order), which would hand the card to an older entry with a later back-dated day.
+   */
+  const celebrating = goals.achieved
+    .map(g => ({ goal: g, since: celebratedSince(g) }))
+    .filter((c): c is { goal: AthleteGoal; since: Date } =>
+      c.since != null && differenceInCalendarDays(parseISO(today), c.since) <= CELEBRATION_DAYS)
+    .sort((a, b) => b.since.getTime() - a.since.getTime())
+    .map(c => c.goal)
 
   return (
     <section className="space-y-4">

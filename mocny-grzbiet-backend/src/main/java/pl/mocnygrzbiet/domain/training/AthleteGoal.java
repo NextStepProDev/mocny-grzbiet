@@ -43,6 +43,15 @@ public class AthleteGoal {
     @Nullable
     private LocalDate achievedAt;
 
+    /**
+     * When the coach recorded the achievement — not the day it happened, which is back-datable. The
+     * client's week of celebration counts from this, so a goal ticked off late still gets its week,
+     * while the trophy case keeps the true date. Set together with {@link #achievedAt} (CHECK, V11).
+     */
+    @Column(name = "achievement_recorded_at")
+    @Nullable
+    private Instant achievementRecordedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -68,6 +77,7 @@ public class AthleteGoal {
     /** The horizon deliberately cannot change: a short-term goal that became long-term is a new goal. */
     public void achieve(LocalDate date) {
         this.achievedAt = date;
+        this.achievementRecordedAt = Instant.now();
     }
 
     public boolean isAchieved() {
@@ -99,6 +109,11 @@ public class AthleteGoal {
     @Nullable
     public LocalDate getAchievedAt() {
         return achievedAt;
+    }
+
+    @Nullable
+    public Instant getAchievementRecordedAt() {
+        return achievementRecordedAt;
     }
 
     public Instant getCreatedAt() {

@@ -330,6 +330,8 @@ public final class TrainingCalendarDtos {
             String content,
             @Nullable LocalDate targetDate,
             @Nullable LocalDate achievedAt,
+            /** When the coach recorded it; the client's week of celebration counts from this. */
+            @Nullable Instant achievementRecordedAt,
             @Nullable Boolean unread
     ) {}
 

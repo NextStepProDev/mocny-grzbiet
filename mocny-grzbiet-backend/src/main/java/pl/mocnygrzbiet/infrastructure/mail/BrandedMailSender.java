@@ -4,6 +4,8 @@ import org.springframework.stereotype.Component;
 import pl.mocnygrzbiet.config.AppConfig;
 import pl.mocnygrzbiet.infrastructure.i18n.MessageService;
 
+import java.util.Locale;
+
 /**
  * Shared branding and email sending (black and white), and the only copy of the outer HTML.
  * <p>
@@ -53,7 +55,7 @@ public class BrandedMailSender {
      * or its own sign-off („Pozdrawiam"), to avoid duplicating courtesy phrases.
      */
     public String template(String content) {
-        String lower = content.toLowerCase();
+        String lower = content.toLowerCase(Locale.ROOT);
         boolean signOff = !lower.contains("do zobaczenia") && !lower.contains("pozdrawiam");
         return template(content, signOff);
     }

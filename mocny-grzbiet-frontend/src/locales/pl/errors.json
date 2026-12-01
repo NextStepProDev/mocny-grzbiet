@@ -11,6 +11,7 @@
   "authServer": "Błąd serwera autoryzacji",
   "authGeneric": "Błąd autoryzacji ({{status}})",
   "retry": "Spróbuj ponownie",
+  "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
   "boundary": {
     "title": "Coś poszło nie tak",
     "message": "Wystąpił nieoczekiwany błąd. Spróbuj odświeżyć stronę.",
