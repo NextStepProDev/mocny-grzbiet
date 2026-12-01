@@ -221,8 +221,10 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
       )}
 
       {/* Erasing the plan is a different act from hiding it, so it gets a different button and a
-          different colour. Shown regardless of the athlete flag: an account that already lost the
-          flag is precisely the one whose plan data has no other route out of the panel. */}
+          different colour. Shown whenever there is a plan to erase, flag or no flag: an account that
+          already lost the flag is precisely the one whose plan data has no other route out of the
+          panel. Hidden where there is nothing (the coach's own account showed it, 01.12.2026). */}
+      {user.hasTrainingPlan && (
       <div className="rounded-2xl border border-white/[0.07] bg-surface-900 p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <Trash2 className="w-5 h-5 mt-0.5 shrink-0 text-surface-500" />
@@ -236,6 +238,7 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
           {t('users.detail.erasePlanAction')}
         </Button>
       </div>
+      )}
 
       {/* The profile is where blocking and erasing the plan live, so it is where the coach looks for
           deleting the account too (manual testing, 30.11.2026: the trash icon at the far end of the

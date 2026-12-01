@@ -50,6 +50,7 @@ class AdminUserServiceTest {
     @Mock private MessageService msg;
     @Mock private pl.mocnygrzbiet.api.trainingcalendar.TrainingPhotoService trainingPhotoService;
     @Mock private pl.mocnygrzbiet.infrastructure.security.SessionRevoker sessionRevoker;
+    @Mock private AdminTrainingPlanErasureService planErasure;
 
     @InjectMocks private AdminUserService service;
 

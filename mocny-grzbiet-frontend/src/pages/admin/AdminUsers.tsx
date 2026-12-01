@@ -5,6 +5,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { Users, Search, Mail, MailCheck, MailX, Trash2, LogOut, ShieldCheck, ShieldMinus, BadgeCheck, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ChevronsUpDown } from 'lucide-react'
 import { adminApi, type EmailAudience } from '../../api/admin'
 import { Button } from '../../components/ui/Button'
+import { buttonClass } from '../../components/ui/buttonClass'
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner'
 import { Modal } from '../../components/ui/Modal'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -321,7 +322,8 @@ export function AdminUsers() {
                         {new Date(u.createdAt).toLocaleDateString('pl-PL')}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-2">
+                        {/* nowrap: "Nadaj admina" broke onto two lines in a squeezed table. */}
+                        <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                           {u.role === 'USER' && isSuperAdmin && (
                             <Button
                               variant="ghost"
@@ -358,7 +360,7 @@ export function AdminUsers() {
                           >
                             <LogOut className="w-4 h-4" />
                           </Button>
-                          {!u.superAdmin && !isSelf && (
+                          {!u.superAdmin && !isSelf ? (
                             <Button
                               variant="danger"
                               size="sm"
@@ -368,6 +370,12 @@ export function AdminUsers() {
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
+                          ) : (
+                            // Holds the trash icon's place: the actions are right-aligned, so without it
+                            // the logout icon slid into the trash column on rows that cannot be deleted.
+                            <span data-testid="delete-placeholder" aria-hidden="true" className={clsx(buttonClass('danger', 'sm'), 'invisible')}>
+                              <Trash2 className="w-4 h-4" />
+                            </span>
                           )}
                         </div>
                       </td>

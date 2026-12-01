@@ -72,6 +72,8 @@ export interface AdminUserDetail {
   /** A blocked account is deleted with all its data at this moment (a year after blocking). */
   scheduledDeletionAt: string | null
   createdAt: string
+  /** Anything for "erase the 1-on-1 plan" to delete: the flag is on, or data outlived it. */
+  hasTrainingPlan: boolean
 }
 
 /** One row of the coach's 1-on-1 roster. */

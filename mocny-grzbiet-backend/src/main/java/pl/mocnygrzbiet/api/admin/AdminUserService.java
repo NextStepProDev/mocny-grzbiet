@@ -41,6 +41,7 @@ public class AdminUserService {
     private final MessageService msg;
     private final TrainingPhotoService trainingPhotoService;
     private final SessionRevoker sessionRevoker;
+    private final AdminTrainingPlanErasureService planErasure;
 
     public AdminUserService(UserRepository userRepository,
                             AuthTokenRepository authTokenRepository,
@@ -50,7 +51,8 @@ public class AdminUserService {
                             JwtAuthenticationFilter jwtAuthenticationFilter,
                             MessageService msg,
                             TrainingPhotoService trainingPhotoService,
-                            SessionRevoker sessionRevoker) {
+                            SessionRevoker sessionRevoker,
+                            AdminTrainingPlanErasureService planErasure) {
         this.userRepository = userRepository;
         this.authTokenRepository = authTokenRepository;
         this.adminEmailConfig = adminEmailConfig;
@@ -60,6 +62,7 @@ public class AdminUserService {
         this.msg = msg;
         this.trainingPhotoService = trainingPhotoService;
         this.sessionRevoker = sessionRevoker;
+        this.planErasure = planErasure;
     }
 
     @Transactional(readOnly = true)
@@ -126,7 +129,7 @@ public class AdminUserService {
                 user.isAthlete(),
                 user.getPreferredLanguage(), user.getPasswordHash() != null,
                 user.getOauthProvider() != null, avatarUrl, user.getBlockedAt(), user.getScheduledDeletionAt(),
-                user.getCreatedAt());
+                user.getCreatedAt(), planErasure.hasPlanData(user));
     }
 
     @Transactional(readOnly = true)

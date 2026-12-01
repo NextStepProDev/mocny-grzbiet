@@ -94,6 +94,9 @@ public interface PersonalTrainingRepository extends JpaRepository<PersonalTraini
     @Query("DELETE FROM PersonalTraining t WHERE t.athlete.id = :athleteId")
     int deleteAllForAthlete(@Param("athleteId") UUID athleteId);
 
+    /** Whether the plan holds anything of this person — the admin profile offers erasure only then. */
+    boolean existsByAthleteId(UUID athleteId);
+
     /** "This and the following ones": the occurrences of a series from a given day on, oldest first. */
     @Query("""
         SELECT t FROM PersonalTraining t

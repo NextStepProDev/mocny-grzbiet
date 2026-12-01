@@ -66,6 +66,8 @@ public final class AdminUserDtos {
             @Nullable Instant blockedAt,
             /** A blocked account is deleted with all its data at this moment; null while it is active. */
             @Nullable Instant scheduledDeletionAt,
-            Instant createdAt
+            Instant createdAt,
+            /** Anything for "erase the 1-on-1 plan" to delete (flag on, or data left after it went). */
+            boolean hasTrainingPlan
     ) {}
 }
