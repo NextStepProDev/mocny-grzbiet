@@ -6,7 +6,7 @@ import { inputClass, inputClassInvalid } from '../../utils/fieldClass'
 import { useAuth } from '../../context/AuthContext'
 import { authApi } from '../../api/client'
 import { Button } from '../ui/Button'
-import { getMissingProfileFields, type ProfileField } from '../../utils/profileCompletion'
+import { getMissingProfileFields, NAME_MIN_LENGTH, type ProfileField } from '../../utils/profileCompletion'
 import { isValidPhone, normalizePhone } from '../../utils/phone'
 
 
@@ -36,7 +36,13 @@ export function ProfileCompletionForm({ submitLabel }: ProfileCompletionFormProp
   const needPrivacy = !!user && !user.privacyAccepted
   const needTerms = !!user && !user.termsAccepted
   const needConsents = needPrivacy || needTerms
-  const [values, setValues] = useState<Record<ProfileField, string>>({ firstName: '', lastName: '', phone: '' })
+  // A name asked for because it is too short starts with what the account has, so the person
+  // corrects it rather than wonders why their name is gone.
+  const [values, setValues] = useState<Record<ProfileField, string>>(() => ({
+    firstName: user?.firstName ?? '',
+    lastName: user?.lastName ?? '',
+    phone: '',
+  }))
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [acceptedMarketing, setAcceptedMarketing] = useState(false)
@@ -68,7 +74,7 @@ export function ProfileCompletionForm({ submitLabel }: ProfileCompletionFormProp
       const value = values[field].trim()
       if (!value) {
         nextFieldErrors[field] = t('completion.errors.fieldRequired')
-      } else if ((field === 'firstName' || field === 'lastName') && value.length < 3) {
+      } else if ((field === 'firstName' || field === 'lastName') && value.length < NAME_MIN_LENGTH) {
         nextFieldErrors[field] = t('completion.errors.nameTooShort')
       } else if (field === 'phone' && !isValidPhone(value)) {
         nextFieldErrors[field] = t('completion.errors.phoneInvalid')

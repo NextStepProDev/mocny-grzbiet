@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { X, CheckCircle, AlertCircle } from 'lucide-react'
 import clsx from 'clsx'
+import { useTranslation } from 'react-i18next'
 
 type ToastType = 'success' | 'error'
 
@@ -19,6 +20,7 @@ const ToastContext = createContext<ToastContextValue | null>(null)
 let nextId = 0
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation('common')
   const [toasts, setToasts] = useState<Toast[]>([])
 
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
@@ -33,8 +35,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts(prev => prev.filter(t => t.id !== id))
   }, [])
 
+  // Memoised: the provider re-renders on every toast shown and dismissed, and a fresh object here
+  // re-rendered every component that calls useToast — most of the admin panel — each time.
+  const value = useMemo(() => ({ showToast }), [showToast])
+
   return (
-    <ToastContext.Provider value={{ showToast }}>
+    <ToastContext.Provider value={value}>
       {children}
       <div className="fixed bottom-4 right-4 z-[200] flex flex-col gap-2 pointer-events-none">
         {toasts.map(toast => (
@@ -53,6 +59,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             }
             <span className="text-sm">{toast.message}</span>
             <button
+              type="button"
+              aria-label={t('actions.close')}
               onClick={() => dismiss(toast.id)}
               className="ml-2 text-surface-400 hover:text-surface-200 transition-colors"
             >

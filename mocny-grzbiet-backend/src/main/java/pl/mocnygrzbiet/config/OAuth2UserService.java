@@ -156,8 +156,31 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
     }
 
     private String getStringOrDefault(Map<String, Object> map, String key, String defaultValue) {
-        Object value = map.get(key);
-        return value instanceof String s ? s : defaultValue;
+        if (!(map.get(key) instanceof String s)) {
+            return defaultValue;
+        }
+        String clean = cleanName(s);
+        return clean.isEmpty() ? defaultValue : clean;
+    }
+
+    /**
+     * A name as Google sends it is not a name as registration accepts it: no pattern is applied, so
+     * control characters (CR/LF straight into mail subjects) arrived as they came, and anything over
+     * the 100-character columns failed the INSERT — a sign-in that ends in a 500. Rendering is escaped
+     * separately; this keeps the stored value inside what the column and a header can hold. A name
+     * too short for the profile rule is left as it is: the profile-completion screen asks for it.
+     * The same rule as in climbing and Fire Academy.
+     */
+    static String cleanName(String raw) {
+        String noControls = raw.codePoints()
+            .map(cp -> Character.isISOControl(cp) ? ' ' : cp)
+            .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+            .toString()
+            .replaceAll("\\s+", " ")
+            .strip();
+        return noControls.codePointCount(0, noControls.length()) <= 100
+            ? noControls
+            : noControls.substring(0, noControls.offsetByCodePoints(0, 100));
     }
 
     private String detectLanguage() {

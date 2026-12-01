@@ -16,6 +16,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -90,7 +91,7 @@ public class PwnedPasswordChecker {
             }
             String count = line.substring(colon + 1).trim();
             if (!"0".equals(count)) {
-                suffixes.add(line.substring(0, colon).trim().toUpperCase());
+                suffixes.add(line.substring(0, colon).trim().toUpperCase(Locale.ROOT));
             }
         }
         return suffixes;

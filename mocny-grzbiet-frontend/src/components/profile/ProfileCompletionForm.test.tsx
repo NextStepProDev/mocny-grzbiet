@@ -76,6 +76,12 @@ describe('getMissingProfileFields', () => {
   it('should report nothing for a null user', () => {
     expect(getMissingProfileFields(null)).toEqual([])
   })
+
+  // Google sends names with no length rule; the server refuses a profile save with a name under
+  // 3 characters, so such a name has to be asked for, not silently resent.
+  it('should report a name the server would refuse as missing', () => {
+    expect(getMissingProfileFields({ firstName: 'Ed', lastName: 'Li', phone: '111' })).toEqual(['firstName', 'lastName'])
+  })
 })
 
 describe('ProfileCompletionForm', () => {
@@ -156,6 +162,22 @@ describe('ProfileCompletionForm', () => {
 
     expect(screen.getByText('Imię i nazwisko muszą mieć co najmniej 3 znaki.')).toBeInTheDocument()
     expect(updateProfileMock).not.toHaveBeenCalled()
+  })
+
+  // A Google account "Ed" with no phone used to get a phone field only, and every save came back
+  // 400 for a first name the form never showed.
+  it('should show a too-short name from Google filled in, so it can be corrected', async () => {
+    mockUser = { firstName: 'Ed', lastName: 'Nowak', phone: '', privacyAccepted: true, termsAccepted: true, marketingConsent: false }
+    const user = userEvent.setup()
+    const { container } = render(<ProfileCompletionForm />)
+
+    const firstNameInput = container.querySelector<HTMLInputElement>('input[autocomplete="given-name"]')!
+    expect(firstNameInput).toHaveValue('Ed')
+    await user.type(firstNameInput, 'ward')
+    await user.type(container.querySelector<HTMLInputElement>('input[autocomplete="tel"]')!, '111222333')
+    await user.click(screen.getByText('Zapisz i kontynuuj'))
+
+    await waitFor(() => expect(updateProfileMock).toHaveBeenCalledWith('Edward', 'Nowak', '111222333'))
   })
 
   it('should merge the filled field with existing account values and refresh the user', async () => {

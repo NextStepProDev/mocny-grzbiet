@@ -14,6 +14,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
@@ -224,7 +225,7 @@ public class ImageOptimizer {
     }
 
     private String outputFormat(String extension) {
-        return switch (extension.toLowerCase()) {
+        return switch (extension.toLowerCase(Locale.ROOT)) {
             case ".png" -> "png";
             case ".webp" -> "webp";
             default -> "jpg";
