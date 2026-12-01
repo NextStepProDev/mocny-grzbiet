@@ -127,4 +127,48 @@ class AdminTrainingPlanErasureIntegrationTest extends BaseIntegrationTest {
                 .header("Authorization", "Bearer " + userToken()))
             .andExpect(status().isForbidden());
     }
+
+    // --- When the profile offers "erase the plan" at all (manual testing, 01.12.2026) ---
+
+    private void expectHasPlan(String admin, UUID id, boolean expected) throws Exception {
+        mockMvc.perform(get("/api/admin/users/" + id).header("Authorization", "Bearer " + admin))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.hasTrainingPlan").value(expected));
+    }
+
+    /** The coach's own account never had a plan: the profile offered to erase one anyway. */
+    @Test
+    void shouldReportNoPlanForAnAccountThatNeverHadOne() throws Exception {
+        String admin = adminToken();
+        createUserAndGetToken("nikt@mocnygrzbiet.test", "Jan", "Bezplanu", UserRole.USER);
+
+        expectHasPlan(admin, idOf("nikt@mocnygrzbiet.test"), false);
+        expectHasPlan(admin, adminUserId(), false);
+    }
+
+    @Test
+    void shouldReportAPlanWhileTheFlagIsOnEvenIfItIsEmpty() throws Exception {
+        String admin = adminToken();
+        flagAthlete("marek@mocnygrzbiet.test");
+
+        expectHasPlan(admin, idOf("marek@mocnygrzbiet.test"), true);
+    }
+
+    /** The case the card exists for: the flag is off, the data stayed, and this is its only way out. */
+    @Test
+    void shouldReportThePlanThatOutlivedTheFlagUntilItIsErased() throws Exception {
+        String admin = adminToken();
+        flagAthlete("marek@mocnygrzbiet.test");
+        UUID id = idOf("marek@mocnygrzbiet.test");
+        seedPlan(admin, id);
+        mockMvc.perform(delete("/api/admin/users/" + id + "/athlete").header("Authorization", "Bearer " + admin))
+            .andExpect(status().is2xxSuccessful());
+
+        expectHasPlan(admin, id, true);
+
+        mockMvc.perform(delete("/api/admin/users/" + id + "/training-plan").header("Authorization", "Bearer " + admin))
+            .andExpect(status().isOk());
+
+        expectHasPlan(admin, id, false);
+    }
 }

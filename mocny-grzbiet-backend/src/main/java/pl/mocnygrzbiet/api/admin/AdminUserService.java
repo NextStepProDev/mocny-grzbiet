@@ -41,6 +41,7 @@ public class AdminUserService {
     private final MessageService msg;
     private final TrainingPhotoService trainingPhotoService;
     private final SessionRevoker sessionRevoker;
+    private final AdminTrainingPlanErasureService planErasure;
 
     public AdminUserService(UserRepository userRepository,
                             AuthTokenRepository authTokenRepository,
@@ -50,7 +51,8 @@ public class AdminUserService {
                             JwtAuthenticationFilter jwtAuthenticationFilter,
                             MessageService msg,
                             TrainingPhotoService trainingPhotoService,
-                            SessionRevoker sessionRevoker) {
+                            SessionRevoker sessionRevoker,
+                            AdminTrainingPlanErasureService planErasure) {
         this.userRepository = userRepository;
         this.authTokenRepository = authTokenRepository;
         this.adminEmailConfig = adminEmailConfig;
@@ -60,6 +62,7 @@ public class AdminUserService {
         this.msg = msg;
         this.trainingPhotoService = trainingPhotoService;
         this.sessionRevoker = sessionRevoker;
+        this.planErasure = planErasure;
     }
 
     @Transactional(readOnly = true)
@@ -126,7 +129,7 @@ public class AdminUserService {
                 user.isAthlete(),
                 user.getPreferredLanguage(), user.getPasswordHash() != null,
                 user.getOauthProvider() != null, avatarUrl, user.getBlockedAt(), user.getScheduledDeletionAt(),
-                user.getCreatedAt());
+                user.getCreatedAt(), planErasure.hasPlanData(user));
     }
 
     @Transactional(readOnly = true)
@@ -258,6 +261,10 @@ public class AdminUserService {
         if (target.isAdmin()) {
             throw new IllegalStateException(msg.get("error.user.already.admin"));
         }
+        // The other door into "an admin with a 1-on-1 plan" (see setAthlete).
+        if (target.isAthlete()) {
+            throw new IllegalStateException(msg.get("error.user.cannot.promote.athlete"));
+        }
         target.setRole(UserRole.ADMIN);
         userRepository.save(target);
         jwtAuthenticationFilter.evictUser(targetId);
@@ -310,11 +317,19 @@ public class AdminUserService {
      * <p>
      * Clearing the flag is deliberately non-destructive: the personal trainings, comments and goals
      * stay in the database, they just stop being reachable. Re-flagging restores the full history.
+     * <p>
+     * An admin is never a client (01.12.2026: the coach flagged himself and landed on his own roster —
+     * mailing himself about his own plan, offered as a training partner). Turning the flag OFF stays
+     * open for anyone, so an account flagged before this rule can still be cleared; promoting a
+     * flagged client is refused in {@link #promote} for the same reason.
      */
     @Transactional
     public AdminUserResponse setAthlete(UUID targetId, boolean athlete) {
         User target = userRepository.findById(targetId)
                 .orElseThrow(() -> new NotFoundException(msg.get("error.user.not.found")));
+        if (athlete && target.isAdmin()) {
+            throw new IllegalStateException(msg.get("error.user.cannot.flag.admin"));
+        }
         target.setAthlete(athlete);
         userRepository.save(target);
         return toResponse(target);

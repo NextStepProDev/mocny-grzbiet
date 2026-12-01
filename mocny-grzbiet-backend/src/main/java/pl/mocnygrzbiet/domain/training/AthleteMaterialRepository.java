@@ -29,4 +29,7 @@ public interface AthleteMaterialRepository extends JpaRepository<AthleteMaterial
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = "DELETE FROM athlete_materials WHERE athlete_id = :athleteId", nativeQuery = true)
     int deleteAllForAthlete(@Param("athleteId") UUID athleteId);
+
+    /** Whether the plan holds anything of this person — the admin profile offers erasure only then. */
+    boolean existsByAthleteId(UUID athleteId);
 }

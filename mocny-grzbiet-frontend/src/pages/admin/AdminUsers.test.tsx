@@ -127,6 +127,19 @@ describe('AdminUsers', () => {
     await waitFor(() => expect(screen.getByRole('table').closest('[inert]')).toBeNull())
   })
 
+  // Manual testing, 01.12.2026: on a row that cannot be deleted (oneself, the super-admin) the
+  // right-aligned logout icon slid into the trash column. A hidden stand-in now holds that place.
+  it('keeps the logout icon in its column on a row that cannot be deleted', async () => {
+    mockUser = { id: 'u1', superAdmin: false }
+    await renderPage([regular, plainAdmin])
+    await screen.findByText('Jan Kowalski')
+
+    const placeholders = screen.getAllByTestId('delete-placeholder')
+    expect(placeholders).toHaveLength(1)
+    expect(placeholders[0]).toHaveAttribute('aria-hidden', 'true')
+    expect(placeholders[0].closest('tr')).toHaveTextContent('Jan Kowalski')
+  })
+
   it('renders the user list', async () => {
     await renderPage([regular, plainAdmin])
     expect(await screen.findByText('Jan Kowalski')).toBeInTheDocument()
@@ -188,7 +201,7 @@ describe('AdminUsers', () => {
     const adminApi = await renderPage([regular])
     vi.mocked(adminApi.getUser).mockResolvedValue({
       ...regular, preferredLanguage: 'pl', hasPassword: true, oauthLinked: false,
-      avatarUrl: null, blockedAt: null, scheduledDeletionAt: null,
+      avatarUrl: null, blockedAt: null, scheduledDeletionAt: null, hasTrainingPlan: false,
     })
     await screen.findByText('Jan Kowalski')
 

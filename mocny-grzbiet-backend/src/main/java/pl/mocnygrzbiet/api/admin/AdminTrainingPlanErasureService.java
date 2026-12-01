@@ -107,5 +107,21 @@ public class AdminTrainingPlanErasureService {
         return new ErasedPlan(erasedTrainings, erasedGoals, erasedNotes);
     }
 
+    /**
+     * Whether there is a plan to erase: the flag is on, or rows survived its removal. Notes and comment
+     * photos hang off trainings, so trainings, goals, materials and deletion records cover everything
+     * {@link #erase} removes. The admin profile shows "erase plan" only when this holds — on an account
+     * that never had a plan (the coach's own) the button promised to delete something that is not there.
+     */
+    @Transactional(readOnly = true)
+    public boolean hasPlanData(User user) {
+        UUID id = user.getId();
+        return user.isAthlete()
+            || trainings.existsByAthleteId(id)
+            || goals.existsByAthleteId(id)
+            || materials.existsByAthleteId(id)
+            || deletions.existsByAthleteId(id);
+    }
+
     public record ErasedPlan(int trainings, int goals, int notes) {}
 }

@@ -51,6 +51,7 @@ const baseUser: AdminUserDetailType = {
   role: 'USER', isAdmin: false, superAdmin: false, emailVerified: true,
   marketingConsent: false, isAthlete: false, preferredLanguage: 'pl', hasPassword: true, oauthLinked: false, avatarUrl: null, blockedAt: null, scheduledDeletionAt: null,
   createdAt: '2026-01-01T00:00:00Z',
+  hasTrainingPlan: false,
 }
 
 async function renderDetail(overrides: Partial<AdminUserDetailType>) {
@@ -197,5 +198,29 @@ describe('AdminUserDetail', () => {
     await renderDetail({ role: 'ADMIN', isAdmin: true })
     await screen.findByText('Jan Kowalski')
     expect(screen.queryByRole('button', { name: 'Usuń konto' })).not.toBeInTheDocument()
+  })
+
+  // Manual testing, 01.12.2026: the coach's own profile offered to erase a 1-on-1 plan he never had.
+  it('offers no plan erasure where there is no plan', async () => {
+    await renderDetail({ hasTrainingPlan: false })
+    await screen.findByText('Jan Kowalski')
+    expect(screen.queryByRole('button', { name: 'users.detail.erasePlanAction' })).not.toBeInTheDocument()
+  })
+
+  it('offers plan erasure when the plan outlived the athlete flag', async () => {
+    await renderDetail({ isAthlete: false, hasTrainingPlan: true })
+    expect(await screen.findByRole('button', { name: 'users.detail.erasePlanAction' })).toBeInTheDocument()
+  })
+
+  // Manual testing, 01.12.2026: the coach turned the 1-on-1 calendar on for himself.
+  it('offers no 1-on-1 calendar for an admin', async () => {
+    await renderDetail({ role: 'ADMIN', isAdmin: true })
+    await screen.findByText('Jan Kowalski')
+    expect(screen.queryByRole('button', { name: 'Włącz kalendarz 1:1' })).not.toBeInTheDocument()
+  })
+
+  it('still lets an admin flagged before the rule be switched off', async () => {
+    await renderDetail({ role: 'ADMIN', isAdmin: true, isAthlete: true })
+    expect(await screen.findByRole('button', { name: 'Wyłącz kalendarz 1:1' })).toBeInTheDocument()
   })
 })

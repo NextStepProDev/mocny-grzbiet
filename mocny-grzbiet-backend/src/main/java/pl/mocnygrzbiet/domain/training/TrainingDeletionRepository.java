@@ -56,4 +56,7 @@ public interface TrainingDeletionRepository extends JpaRepository<TrainingDeleti
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM TrainingDeletion d WHERE d.athlete.id = :athleteId")
     int deleteAllForAthlete(@Param("athleteId") UUID athleteId);
+
+    /** Whether the plan holds anything of this person — the admin profile offers erasure only then. */
+    boolean existsByAthleteId(UUID athleteId);
 }
