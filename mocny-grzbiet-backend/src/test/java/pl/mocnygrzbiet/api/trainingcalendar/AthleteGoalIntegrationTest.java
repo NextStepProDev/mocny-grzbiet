@@ -9,9 +9,12 @@ import pl.mocnygrzbiet.BaseIntegrationTest;
 import pl.mocnygrzbiet.domain.user.User;
 import pl.mocnygrzbiet.domain.user.UserRole;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -126,6 +129,31 @@ class AthleteGoalIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
+    void shouldRecordWhenTheAchievementWasEnteredNotOnlyTheDateItHappened() throws Exception {
+        // The week of celebration counts from the moment the coach records it. Counted from the
+        // back-dated day, a goal ticked off ten days late was never celebrated at all.
+        String admin = adminToken();
+        flagClient();
+        String goalId = addGoal(admin, clientId(), "SHORT", "Przysiad 100 kg");
+        Instant before = Instant.now();
+
+        String json = mockMvc.perform(post("/api/admin/personal-trainings/goals/" + goalId + "/achieve")
+                        .header("Authorization", "Bearer " + admin)
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                            {"achievedDate":"%s"}""".formatted(LocalDate.now().minusDays(10))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.achievedAt").value(LocalDate.now().minusDays(10).toString()))
+                .andReturn().getResponse().getContentAsString();
+
+        Instant recorded = Instant.parse(JsonPath.read(json, "$.achievementRecordedAt"));
+        assertFalse(recorded.isBefore(before.truncatedTo(ChronoUnit.MILLIS)), "recorded " + recorded);
+        // The column and the date are set together or not at all (CHECK in V11).
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("UPDATE athlete_goals SET achievement_recorded_at = NULL WHERE id = ?::uuid", goalId));
+    }
+
+    @Test
     void shouldKeepGoalsReadOnlyForTheClient() throws Exception {
         String admin = adminToken();
         String client = flagClient();
@@ -218,7 +246,9 @@ class AthleteGoalIntegrationTest extends BaseIntegrationTest {
         UUID id = clientId();
         String insert = "INSERT INTO athlete_goals (athlete_id, horizon, content, achieved_at) VALUES (?, 'SHORT', ?, ?)";
         jdbc.update(insert, id, "pierwszy", null);
-        jdbc.update(insert, id, "osiągnięty", LocalDate.now());   // achieved ones pile up freely
+        // Achieved ones pile up freely (both achievement columns set together, CHECK in V11)
+        jdbc.update("INSERT INTO athlete_goals (athlete_id, horizon, content, achieved_at, achievement_recorded_at) "
+                + "VALUES (?, 'SHORT', ?, ?, now())", id, "osiągnięty", LocalDate.now());
 
         DataIntegrityViolationException e = assertThrows(DataIntegrityViolationException.class,
                 () -> jdbc.update(insert, id, "drugi aktywny", null));

@@ -149,7 +149,7 @@ public class AthleteGoalService {
     /** @param since null for the coach — see {@link #getGoals}. */
     private static GoalResponse toResponse(AthleteGoal g, @Nullable Instant since) {
         return new GoalResponse(g.getId(), g.getHorizon(), g.getContent(),
-                g.getTargetDate(), g.getAchievedAt(),
+                g.getTargetDate(), g.getAchievedAt(), g.getAchievementRecordedAt(),
                 since == null ? null : g.getCreatedAt().isAfter(since));
     }
 }

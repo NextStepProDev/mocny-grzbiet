@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import App from './App'
 import { shouldRetryQuery } from './utils/queryFreshness'
+import { createMutationCache } from './utils/mutationErrors'
 // Self-hosted, never Google Fonts: the CSP allows `font-src 'self'` only, so a font CDN
 // link is silently blocked in production and the site falls back to the system font. Imported here,
 // not from index.css, so selfHostedFonts.test.ts can see them (Vitest reads CSS as an empty module).
@@ -16,6 +17,8 @@ import '@fontsource-variable/inter/wght.css'
 import './index.css'
 
 const queryClient = new QueryClient({
+  // A mutation without its own onError still tells the person it failed — see createMutationCache.
+  mutationCache: createMutationCache(),
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5,

@@ -109,7 +109,7 @@ public class AdminUserDataExportService {
 
     private static final String GOALS_SQL = """
         SELECT horizon AS horyzont, content AS tresc, target_date AS termin, achieved_at AS osiagnieto,
-               created_at AS utworzono
+               achievement_recorded_at AS zapisano_osiagniecie, created_at AS utworzono
         FROM athlete_goals
         WHERE athlete_id = ?
         ORDER BY created_at
