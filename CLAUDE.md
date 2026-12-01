@@ -71,6 +71,7 @@ Jeśli zmiana dotyka któregoś punktu — otwórz wskazany plik **przed** pisan
 - Zasób ładowany z cudzego serwera (osadzenie, miniatura, widget) **widzi adres IP odwiedzającego** — dopisz go też do sekcji 7 polityki prywatności i podbij `LAST_UPDATED`. Do 19.11.2026 polityka milczała o miniaturach YouTube. Cloudflare jest w sekcji 7 i w akapicie o przekazywaniu poza EOG od 19.11.2026 — z wyprzedzeniem, bo strona ruszy już za nim; gdyby jednak startowała bez Cloudflare, wpis trzeba zdjąć.
 
 **Kalendarz 1:1 → [`DECISIONS-TRAINING.md`](DECISIONS-TRAINING.md)**
+- **Admin nigdy nie jest podopiecznym** (01.12.2026: trener włączył kalendarz 1:1 sam sobie). Serwer odmawia obu dróg — flagi `is_athlete` dla admina i awansu podopiecznego na admina (409); zdjęcie flagi zostaje dozwolone każdemu. Pilnuje `AdminAthleteFlagIntegrationTest`.
 - Zadanie i trening to **dwa wiersze** (`kind`), nigdy jedno pole na wspólnym wierszu.
 - Trening wspólny to **wiersz na osobę** z jednym `group_id`; partner widzi wyłącznie imię. Nowa akcja trenera na treningu musi zdecydować, czy idzie na całą sesję (`partnersOf`), czy na jeden wiersz.
 - Wpis trenera jest dla podopiecznego **tylko do odczytu**; klucz to `created_by_admin`, nigdy `last_modified_by_admin`.

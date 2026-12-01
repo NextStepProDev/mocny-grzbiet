@@ -167,7 +167,10 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
         </Button>
       </div>
 
-      {/* 1-on-1 coaching. Separate from the admin role: it grants no rights, it unlocks a calendar. */}
+      {/* 1-on-1 coaching. Separate from the admin role: it grants no rights, it unlocks a calendar.
+          An admin is never a client (the server refuses it), so the card is not offered for them —
+          except to switch off a flag set before that rule, which must stay possible. */}
+      {(!user.isAdmin || user.isAthlete) && (
       <div className="rounded-2xl border border-white/[0.07] bg-surface-900 p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <Dumbbell className={clsx('w-5 h-5 mt-0.5 shrink-0', user.isAthlete ? 'text-white' : 'text-surface-500')} />
@@ -187,6 +190,7 @@ export function AdminUserDetail({ userId, onBack }: { userId: string; onBack: ()
           {user.isAthlete ? t('users.detail.athleteDisable') : t('users.detail.athleteEnable')}
         </Button>
       </div>
+      )}
 
       {/* Blocking is the default end of cooperation (the client chose it over deletion): reversible,
           nothing deleted. Admins cannot be blocked, so the card is not offered for them. */}

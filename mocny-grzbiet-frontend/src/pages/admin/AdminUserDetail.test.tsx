@@ -211,4 +211,16 @@ describe('AdminUserDetail', () => {
     await renderDetail({ isAthlete: false, hasTrainingPlan: true })
     expect(await screen.findByRole('button', { name: 'users.detail.erasePlanAction' })).toBeInTheDocument()
   })
+
+  // Manual testing, 01.12.2026: the coach turned the 1-on-1 calendar on for himself.
+  it('offers no 1-on-1 calendar for an admin', async () => {
+    await renderDetail({ role: 'ADMIN', isAdmin: true })
+    await screen.findByText('Jan Kowalski')
+    expect(screen.queryByRole('button', { name: 'Włącz kalendarz 1:1' })).not.toBeInTheDocument()
+  })
+
+  it('still lets an admin flagged before the rule be switched off', async () => {
+    await renderDetail({ role: 'ADMIN', isAdmin: true, isAthlete: true })
+    expect(await screen.findByRole('button', { name: 'Wyłącz kalendarz 1:1' })).toBeInTheDocument()
+  })
 })
