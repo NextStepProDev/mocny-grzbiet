@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { getInvitation } from './auth'
+import { getInvitation, loginUser } from './auth'
 
 /**
  * One-time tokens from e-mailed links travel in the request body. As `?token=` on a POST they were
@@ -19,5 +19,32 @@ describe('e-mailed link tokens', () => {
     expect(String(url)).toMatch(/\/invitation$/)
     expect(String(url)).not.toContain('secret-token-123')
     expect(JSON.parse(String(init?.body))).toEqual({ token: 'secret-token-123' })
+  })
+})
+
+/**
+ * A 403 the application did not write (no message: CORS, a proxy, a firewall) stops the login before
+ * the password is read. Found in manual testing (02.12.2026): logging in from a phone on the dev
+ * server showed "Błąd autoryzacji (403)", which reads like a wrong password.
+ */
+describe('login refused in front of the application', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('says it is not about the account when the 403 carries no message', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('Invalid CORS request', { status: 403 }))
+
+    const error = await loginUser({ email: 'anna@test.com', password: 'x' }).catch(e => e)
+
+    expect(error.status).toBe(403)
+    expect(error.message).toContain('nie jest problem z Twoim kontem')
+  })
+
+  it('keeps the message the application gave its own 403', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(
+      JSON.stringify({ message: 'Konto jest zablokowane' }),
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    ))
+
+    await expect(loginUser({ email: 'anna@test.com', password: 'x' })).rejects.toThrow('Konto jest zablokowane')
   })
 })
