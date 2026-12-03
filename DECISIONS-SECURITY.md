@@ -48,10 +48,15 @@
   `claimMailQuota`). Sprawdzenie sekretu najpierw sprawia, że komunikat o blokadzie trafia **wyłącznie do
   kogoś, kto już zna hasło** — dla wszystkich innych konto zablokowane, konto ze złym hasłem i adres bez
   konta to jedna odpowiedź. Czasy też się zgadzają (ta gałąź liczy BCrypt tak samo jak zwykła, a nieznany
-  adres płaci za porównanie z atrapą). Sama polityka blokady jest nietknięta, a licznik nadal nie rośnie
+  adres płaci za porównanie z atrapą — o tym samym koszcie, patrz niżej). Sama polityka blokady jest nietknięta, a licznik nadal nie rośnie
   w trakcie blokady, więc okna nie da się przedłużyć ponad 15 minut. **Nienaprawione świadomie:** pięć
   złych haseł nadal blokuje realnego klienta na 15 minut, więc kto zna adres, może go nękać — każda
   poprawka wymienia to na ochronę przed zgadywaniem hasła, czyli jest decyzją produktową, nie łatką
+- **bcrypt z kosztem 12** (`SecurityConfig.BCRYPT_STRENGTH`, 03.12.2026; wcześniej 10 — Fire zeszło z 12 przy
+  serwerze z 1 GB RAM). Atrapa `AuthService.DUMMY_PASSWORD_HASH` **musi mieć ten sam koszt** — tańsza atrapa
+  sprawia, że nieistniejący adres odpowiada szybciej i wraca enumeracja kont (pilnuje `AuthServiceTest`).
+  Hash o niższym koszcie jest przeliczany przy **udanym** logowaniu (`upgradeEncoding`), więc stare konta
+  przechodzą na nowy koszt same; nieudane logowanie hasha nie rusza.
 - **Złe obecne hasło przy zmianie hasła i usuwaniu konta liczy się do tej samej blokady** (z NSP Climbing #286).
   Bez tego oba endpointy były nielimitowaną wyrocznią hasła dla każdego z ukradzionym access tokenem.
   ⚠️ Licznik zapisuje `PasswordAttempts` we **własnej transakcji** (`REQUIRES_NEW`, osobny bean) — w transakcji
