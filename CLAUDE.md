@@ -179,7 +179,7 @@ Pełna lista endpointów wraz z pułapkami → [`API.md`](API.md).
 | `/moje-konto/plan-treningowy` | MyTrainingCalendarPage | strefa podopiecznego: zgoda art. 9 → cele, kalendarz, wiadomości, statystyki |
 | `/settings` | SettingsPage | avatar, dane, hasło, zgoda marketingowa, usunięcie konta |
 | `/polityka-prywatnosci` | PrivacyPolicyPage | polityka prywatności z danymi administratora |
-| `/regulamin` | TermsPage | regulamin — **wersja robocza** (dane usługodawcy są, zasady współpracy od Kacpra do wpisania); akceptacja obowiązkowa przy rejestracji i na `/uzupelnij-profil` (`terms_accepted_at` + `terms_version`); po zmianie wersji wszyscy poza trenerem akceptują ją ponownie |
+| `/regulamin` | TermsPage | regulamin — §8 (zasady współpracy) to tekst Kacpra dosłownie; akceptacja obowiązkowa przy rejestracji i na `/uzupelnij-profil` (`terms_accepted_at` + `terms_version`); po zmianie wersji wszyscy poza trenerem akceptują ją ponownie |
 | `/wypisz-sie` | MarketingUnsubscribePage | rezygnacja z marketingu z linku w mailu |
 | `/admin/podopieczni` · `/admin/uzytkownicy` | AdminPage | panel trenera: podopieczni (kalendarz 1:1, cele, statystyki, biblioteka filmów, szablony), użytkownicy (zaproszenia, profil, włączenie planu 1:1, eksport RODO, usunięcie planu/konta, mailing) |
 | `/reset-password` · `/forgot-password` · `/oauth-callback` | — | przepływy konta (osobnego potwierdzania maila nie ma: konto z zaproszenia albo z Google jest od razu zweryfikowane) |
@@ -347,10 +347,12 @@ Decyzja Mateusza: wyciąć od razu, a stały grafik Kacpra zaprojektować od now
 2. Dane administratora i kontakt — wpisane (08.11.2026).
 3. Treść wizytówki: tekst, zdjęcia, logo, ikony i kontakt są. Brakuje skanów certyfikatów (Kacper przyśle).
 4. Regulamin (brief klienta, pkt 6): mechanika gotowa (checkbox przy rejestracji i na `/uzupelnij-profil`,
-   `users.terms_accepted_at` + `terms_version` (V9: zmiana treści = nowe `TermsOfService.CURRENT_VERSION` **i** `LAST_UPDATED` w `TermsPage.tsx` → wszyscy poza trenerem akceptują ponownie; zgodność obu dat pilnuje `TermsOfServiceVersionTest`), eksport RODO, `/regulamin` w mapie strony i prerenderze). Brakuje **treści**:
-   część o stronie jest napisana zgodnie z kodem (12.11.2026: konto z zaproszenia, 16 lat, zgoda art. 9, zdjęcia 30 dni,
-   trening wspólny, powiadomienia, blokada i usunięcie po roku). Brakuje **§8 — zasad współpracy od Kacpra**
-   (odwołania, przeciwwskazania, odpowiedzialność); po ich wpisaniu — nowa wersja regulaminu.
+   `users.terms_accepted_at` + `terms_version` (V9: zmiana treści = nowe `TermsOfService.CURRENT_VERSION` **i** `LAST_UPDATED` w `TermsPage.tsx` → wszyscy poza trenerem akceptują ponownie; zgodność obu dat pilnuje `TermsOfServiceVersionTest`), eksport RODO, `/regulamin` w mapie strony i prerenderze). Treść **gotowa** (wersja `2026-12-03`):
+   część o stronie napisana zgodnie z kodem (12.11.2026: konto z zaproszenia, 16 lat, zgoda art. 9, zdjęcia 30 dni,
+   trening wspólny, powiadomienia, blokada i usunięcie po roku), §8 — zasady współpracy — to tekst Kacpra (odpowiedź na mail
+   z 13.11.2026), słowo w słowo, z „pacjentem” i „terapeutą” (odwołania 24 h, przeciwwskazania, odpowiedzialność). **Słów nie
+   zmieniamy ani nie dopisujemy** — to jego tekst i jego odpowiedzialność; poprawiamy tylko ortografię,
+   interpunkcję i wielkie litery (Mateusz, 03.12.2026).
 5. Serwer: nowa maszyna albo istniejąca. Na istniejącej: osobny katalog `/opt/mocny-grzbiet`, a skoro
    kontener frontu wystawia porty 80/443, dwa projekty na jednej maszynie wymagają wspólnego reverse
    proxy przed nimi. Rozmiar maszyny decyduje o `mem_limit` (dziś 384m backend jak w Fire — patrz

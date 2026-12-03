@@ -8,7 +8,7 @@ import { PageHeader } from '../components/ui/PageHeader'
  * anybody moves both: the backend version is what makes everyone accept the terms again, and
  * TermsOfServiceVersionTest fails the build when the two disagree.
  */
-const LAST_UPDATED = '12 listopada 2026'
+const LAST_UPDATED = '3 grudnia 2026'
 
 /** How long a client's own photos stay — TrainingPhotoService.RETENTION in the backend, as the privacy policy says too. */
 const PHOTO_RETENTION_DAYS = 30
@@ -17,7 +17,7 @@ const PHOTO_RETENTION_DAYS = 30
  * Terms of service. Two authors, on purpose: the part about the website (account, rules of use,
  * data, blocking and deletion) is ours and describes what the code does — when the code changes,
  * this text changes with it. The rules of the cooperation itself (cancellations, contraindications,
- * liability) are the coach's, and §8 waits for his text; the banner says so on the page.
+ * liability) are the coach's: §8 is his text, word for word, and his to change.
  */
 export function TermsPage() {
   return (
@@ -35,9 +35,7 @@ export function TermsPage() {
       <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14 space-y-6">
 
         <div className="bg-surface-900 border border-surface-700 rounded-2xl p-6 sm:p-8">
-          {/* Until the coach sends his rules of cooperation (§8). */}
-          <p className="font-semibold text-surface-200">[Wersja robocza — brakuje zasad współpracy z Trenerem (§8)]</p>
-          <p className="text-surface-500 text-sm mt-4">
+          <p className="text-surface-500 text-sm">
             Ostatnia aktualizacja: {LAST_UPDATED}
           </p>
         </div>
@@ -117,12 +115,83 @@ export function TermsPage() {
         </Section>
 
         <Section title="§8. Zasady współpracy z Trenerem">
-          {/* The coach's own text goes here: cancellations and rescheduling, contraindications, his
-              liability and the client's. Not ours to write — see the class comment. */}
-          <p className="font-semibold text-surface-200">
-            [Do uzupełnienia przez Trenera: odwoływanie i przesuwanie treningów, przeciwwskazania,
-            odpowiedzialność Trenera i Podopiecznego]
-          </p>
+          {/* The coach's own words (his reply to the e-mail of 13.11.2026), word for word. Do not change,
+              add or swap his words: it is his text and his responsibility. Only spelling, punctuation
+              and capitalisation are corrected (Mateusz, 03.12.2026); the layout (lists, his lines as
+              headings) is ours. */}
+          <div className="space-y-6">
+            <p className="text-surface-400 text-sm leading-relaxed">
+              Jeśli chodzi o przesuwanie i odwoływanie treningów, to chciałbym najpóźniej 24 godziny przed treningiem (żeby zyskać trochę dnia, zacząłem ludzi łączyć w pary, co trochę ogranicza mi możliwości zmian 🙈). Unormowałem po prostu kwotę dla jednej osoby na wypadek, gdyby druga nie przyszła, a przy treningu w dwie osoby wychodzi dla każdego nieco taniej.
+            </p>
+
+            <SubSection title="Przeciwwskazania: bezwzględne i względne">
+              <h4 className="text-surface-200 text-sm font-semibold mb-2">Bezwzględne:</h4>
+              <Bullets items={[
+                'Ostry zawał serca.',
+                'Niestabilna choroba wieńcowa.',
+                'Ostre zapalenie mięśnia sercowego lub osierdzia.',
+                'Ostra niewydolność serca.',
+                'Niekontrolowane zaburzenia rytmu serca.',
+                'Ostra infekcja przebiegająca z gorączką.',
+                'Ostra zatorowość płucna.',
+                'Ostre stany zapalne i choroby zakaźne.',
+                'Ciężkie, niekontrolowane nadciśnienie tętnicze.',
+              ]} />
+              <h4 className="text-surface-200 text-sm font-semibold mt-4 mb-2">Względne:</h4>
+              <Bullets items={[
+                'Nadciśnienie tętnicze.',
+                'Cukrzyca.',
+                'Astma oskrzelowa.',
+                'Otyłość znacznego stopnia.',
+                'Choroby układu kostno-stawowego.',
+                'Przewlekłe choroby serca.',
+                'Wady postawy i przewlekłe bóle kręgosłupa.',
+                'Osteoporoza.',
+                'Ciąża (w zależności od jej przebiegu).',
+                'Okres rekonwalescencji po urazach i operacjach.',
+              ]} />
+              <p className="text-surface-400 text-sm leading-relaxed mt-3">
+                We względnych wiedza jest mi potrzebna do usystematyzowania doboru treningu do określonych zaburzeń.
+              </p>
+            </SubSection>
+
+            <SubSection title="Odpowiedzialność za bezpieczeństwo pacjenta">
+              <Bullets items={[
+                'Zapewnienie bezpiecznych warunków do wykonywania ćwiczeń.',
+                'Rozpoznawanie przeciwwskazań do aktywności fizycznej.',
+                'Obserwowanie reakcji pacjenta na wysiłek.',
+                'Zapobieganie urazom.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="Odpowiedzialność za prawidłowy dobór ćwiczeń">
+              <Bullets items={[
+                'Dostosowanie ćwiczeń do wieku i stanu zdrowia pacjenta.',
+                'Uwzględnienie diagnozy i zaleceń lekarskich.',
+                'Dobór odpowiedniej intensywności i czasu treningu.',
+                'Kontrolowanie poprawności wykonywanych ruchów.',
+                'Stopniowe zwiększanie.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="Odpowiedzialność podopiecznego">
+              <Bullets items={[
+                'Wykonywanie ćwiczeń zgodnie z instrukcjami.',
+                'Przestrzeganie zaleconej liczby powtórzeń i czasu ćwiczeń.',
+                'Nieprzekraczanie wyznaczonych obciążeń.',
+                'Regularne uczestniczenie w zajęciach.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="Informowanie o stanie zdrowia">
+              <Bullets items={[
+                'Informowanie terapeuty o chorobach i dolegliwościach.',
+                'Zgłaszanie bólu, zawrotów głowy, duszności i złego samopoczucia.',
+                'Informowanie o przyjmowanych lekach, jeśli mogą mieć znaczenie dla ćwiczeń.',
+                'Zgłaszanie nowych urazów i zmian w stanie zdrowia.',
+              ]} />
+            </SubSection>
+          </div>
         </Section>
 
         <Section title="§9. Reklamacje">
@@ -179,6 +248,25 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="text-display text-2xl text-white mb-5">{title}</h2>
       {children}
     </div>
+  )
+}
+
+function SubSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h3 className="text-white font-semibold mb-3">{title}</h3>
+      {children}
+    </div>
+  )
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-1.5 list-disc list-outside pl-5 marker:text-surface-500">
+      {items.map((item) => (
+        <li key={item} className="text-surface-400 text-sm leading-relaxed pl-1">{item}</li>
+      ))}
+    </ul>
   )
 }
 
