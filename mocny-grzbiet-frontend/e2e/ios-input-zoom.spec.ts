@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { ADMIN, ATHLETE, STATS, signInAs, stubApi } from './support/session'
+import { ADMIN, ATHLETE, STATS, isoDate, signInAs, stubApi } from './support/session'
 
 /**
  * iOS Safari zooms into a field whose text is under 16px as soon as it is focused, and stays zoomed:
@@ -15,7 +15,7 @@ import { ADMIN, ATHLETE, STATS, signInAs, stubApi } from './support/session'
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
 
-const today = new Date().toISOString().slice(0, 10)
+const today = isoDate(new Date())
 
 /** Font sizes of every visible field on the page, plus a text-sm and a text-xs one added here. */
 async function fieldSizes(page: Page) {
