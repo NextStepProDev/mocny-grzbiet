@@ -110,6 +110,21 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
+/* iOS Safari zooms the page into any field whose text is smaller than 16px the moment it gets focus,
+   and does not zoom back out: the comment box (text-sm) left part of the calendar off screen. On touch
+   screens every field is 16px — also one that inherits a smaller size from its container (preflight
+   sets `font: inherit` on fields). No field sets a bigger size today; one that does would shrink
+   here. Unlayered on purpose, so it outranks text-sm / text-xs utilities (which live in a layer)
+   without !important. Not `maximum-scale=1` in the viewport tag: that also stops pinch-zoom on
+   Android, which axe rightly fails (meta-viewport). Pinned by e2e/ios-input-zoom.spec.ts. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 @layer base {
   /* Visible focus ring for keyboard navigation (Button defines its own per variant) */
   :focus-visible {
