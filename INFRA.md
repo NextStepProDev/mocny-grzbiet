@@ -131,7 +131,7 @@ pomijany, więc skrypt działa i bez niego.
 
 ### Zmienne środowiskowe (`.env`)
 `POSTGRES_DB/USER/PASSWORD`, `MAIL_HOST/PORT/USERNAME/PASSWORD`, `JWT_SECRET`, `GHCR_OWNER`, `VERSION`, `ADMIN_EMAIL`, `CORS_ORIGINS`, `APP_BASE_URL`, `SITE_URL`
-GitHub: sekrety `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH` (Deploy) i `JWT_SECRET` (testy w CI); zmienna repozytorium `SITE_URL` (smoke test po wdrożeniu).
+GitHub: sekrety `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` (Deploy; odcisk klucza serwera z `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` na maszynie — bez niego akcja ufa każdemu, kto odpowie pod adresem) i `JWT_SECRET` (testy w CI); zmienna repozytorium `SITE_URL` (smoke test po wdrożeniu).
 Opcjonalne: `ADMIN_HIDDEN_EMAILS` (CSV — konta techniczne/deweloperskie z adminem do testów, **ukryte na liście użytkowników** w panelu, filtr w SQL `AdminEmailConfig.isHiddenEmail`); profil `oauth2`: `OAUTH2_GOOGLE_CLIENT_ID/SECRET`
 
 ---

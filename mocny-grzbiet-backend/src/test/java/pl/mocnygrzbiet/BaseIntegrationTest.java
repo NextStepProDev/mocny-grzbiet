@@ -27,7 +27,9 @@ public abstract class BaseIntegrationTest {
     static final PostgreSQLContainer<?> postgres;
 
     static {
-        postgres = new PostgreSQLContainer<>("postgres:17-alpine")
+        // Same major as docker-compose.prod.yml: the suite proves the migrations against the database
+        // production runs, not the one before it.
+        postgres = new PostgreSQLContainer<>("postgres:18-alpine")
             .withDatabaseName("mocnygrzbiet_test")
             .withUsername("test")
             .withPassword("test");
