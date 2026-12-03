@@ -13,6 +13,8 @@ on:
       - .github/workflows/ci-backend.yml
       # Read by TermsOfServiceVersionTest: a new date on the terms page must meet the backend version.
       - mocny-grzbiet-frontend/src/pages/TermsPage.tsx
+      # Read by BackupScriptPermissionsTest: the dumps on the server stay owner-only.
+      - mocny-grzbiet-hub/mocny-grzbiet-backup.sh
   pull_request:
     branches: [main]
     paths:
@@ -20,6 +22,7 @@ on:
       - VERSION
       - .github/workflows/ci-backend.yml
       - mocny-grzbiet-frontend/src/pages/TermsPage.tsx
+      - mocny-grzbiet-hub/mocny-grzbiet-backup.sh
 
   # Re-scan what is already published. A build-time scan is only ever as fresh as the day it
   # ran: these three CRITICAL Tomcat advisories were published into Trivy's database AFTER
@@ -286,11 +289,11 @@ jobs:
 
   # The database image is the one thing in this stack that nothing else watches. Trivy only ever
   # sees images this repo BUILDS, so it never looked at Postgres; Dependabot can only offer
-  # 17-alpine -> 18-alpine, and the 17-alpine tag does not change its name when upstream patches
+  # a new major, and the 18-alpine tag does not change its name when upstream patches
   # what is inside it. So a CVE in the image holding every client record reached nobody.
   #
   # Report-only, deliberately no gate. Our own images earn a gate because a CRITICAL there is
-  # something we can fix and ship. Here we cannot: at the time of writing postgres:17-alpine
+  # something we can fix and ship. Here we cannot: at the time of writing postgres:18-alpine
   # carries CVE-2025-68121 (CRITICAL) in the Go stdlib bundled into `gosu`, a startup helper that
   # never does TLS, and the only lever we have is waiting for upstream to rebuild. A gate that is
   # red from day one over something unfixable is a gate somebody switches off inside a month, and

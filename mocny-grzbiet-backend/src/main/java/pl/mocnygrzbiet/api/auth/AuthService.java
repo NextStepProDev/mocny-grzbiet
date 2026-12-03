@@ -283,7 +283,7 @@ public class AuthService {
         String key = email.trim().toLowerCase(Locale.ROOT);
         int used = mailQuota.get(key, k -> new AtomicInteger(0)).incrementAndGet();
         if (used > MAIL_QUOTA_PER_ADDRESS) {
-            log.warn("Suppressed an auth e-mail: hourly per-address quota spent for {}", key);
+            log.warn("Suppressed an auth e-mail: hourly per-address quota spent for {}", MailDispatcher.maskAddress(key));
             return false;
         }
         return true;

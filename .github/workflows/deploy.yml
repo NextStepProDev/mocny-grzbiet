@@ -85,6 +85,10 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
+          # The server's host key (SHA256, `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the
+          # box). Without it the action trusts whichever machine answers at DEPLOY_HOST, and hands it
+          # the compose file and an SSH session that runs sudo. Empty secret = no check, as before.
+          fingerprint: ${{ secrets.DEPLOY_HOST_FINGERPRINT }}
           envs: COMPOSE_B64,NGINX_B64,SWAP_B64,BACKUP_B64,LOGROTATE_B64
           script: |
             echo "$COMPOSE_B64" | base64 -d > ${{ secrets.DEPLOY_PATH }}/docker-compose.prod.yml
@@ -159,6 +163,7 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
+          fingerprint: ${{ secrets.DEPLOY_HOST_FINGERPRINT }}
           script: |
             # Healthy is not enough: the PREVIOUS backend is healthy too, so a release that never
             # replaced it passed this check. Both containers must run the tag just deployed (the

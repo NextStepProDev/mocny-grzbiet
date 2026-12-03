@@ -7,6 +7,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import pl.mocnygrzbiet.api.auth.AuthDtos.*;
@@ -487,6 +489,33 @@ class AuthServiceTest {
         // because a "you have had enough" answer would reveal that the account exists
         verify(authMailService, times(3)).sendPasswordResetEmail(any(), anyString());
         assertEquals("Wysłano reset", fourth.message());
+    }
+
+    /**
+     * The warning about a spent quota named the address in full. The log rotates by size, not by
+     * date, so that address outlived an account deletion (RODO art. 17). LogPersonalDataArchTest
+     * reads variable names, and this one was called {@code key}, so only a run of the code catches it.
+     */
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void shouldMaskTheAddressWhenLoggingASpentQuota(CapturedOutput output) {
+        when(userRepository.findByEmailIgnoreCase(anyString())).thenReturn(Optional.of(existingUser));
+        when(authTokenRepository.hasRecentUnusedToken(eq(existingUser.getId()), any(), any())).thenReturn(false);
+        when(jwtService.generateSecureToken()).thenReturn("reset-token");
+        when(jwtService.hashToken("reset-token")).thenReturn("reset-hash");
+        when(msg.get("auth.forgot.success")).thenReturn("Wysłano reset");
+
+        // Given: the allowance for the address is spent
+        for (int i = 0; i < 3; i++) {
+            authService.forgotPassword(new ForgotPasswordRequest("test@example.com"));
+        }
+
+        // When: one more request is suppressed
+        authService.forgotPassword(new ForgotPasswordRequest("test@example.com"));
+
+        // Then: the warning is there, but the address in it is masked
+        assertTrue(output.getOut().contains("hourly per-address quota spent"), "the warning should be logged");
+        assertFalse(output.getOut().contains("test@example.com"), "the full address must not reach the log");
     }
 
     @Test
