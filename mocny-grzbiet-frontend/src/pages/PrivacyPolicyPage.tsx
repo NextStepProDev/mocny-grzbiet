@@ -5,7 +5,7 @@ import { GOOGLE_LOGIN_ENABLED } from '../config/features'
 import { BUSINESS, CONTACT_EMAIL, CONTACT_PHONE } from '../config/site'
 import { PageHeader } from '../components/ui/PageHeader'
 
-const LAST_UPDATED = '19 listopada 2026'
+const LAST_UPDATED = '3 grudnia 2026'
 
 /**
  * Google sign-in appears here only while {@link GOOGLE_LOGIN_ENABLED} is on. The client chose e-mail and
@@ -313,10 +313,11 @@ export function PrivacyPolicyPage() {
 
           <SubSection title="Podopieczni niepełnoletni">
             <p className="text-surface-400 text-sm leading-relaxed">
-              Dane dotyczące zdrowia osoby, która nie ukończyła 16 lat, przetwarzamy wyłącznie za zgodą rodzica
-              lub opiekuna prawnego. Jeśli podopieczny jest niepełnoletni, zgodę odbieramy od opiekuna przed
-              włączeniem planu treningowego — kontaktowo, poza serwisem. Opiekun może ją wycofać na tych samych
-              zasadach, pisząc na adres kontaktowy.
+              Dane dotyczące zdrowia osoby niepełnoletniej przetwarzamy wyłącznie za zgodą rodzica lub opiekuna
+              prawnego. Zgodę odbieramy od opiekuna przed włączeniem planu treningowego — kontaktowo, poza
+              serwisem. Osoba, która ukończyła 16 lat, może mieć własne konto i przy pierwszym otwarciu planu
+              wyraża zgodę także sama; osoba młodsza korzysta z planu na koncie rodzica lub opiekuna. Opiekun
+              może wycofać zgodę na tych samych zasadach, pisząc na adres kontaktowy.
             </p>
           </SubSection>
         </Section>

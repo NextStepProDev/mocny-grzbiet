@@ -91,6 +91,7 @@ export function TermsPage() {
           <Items items={[
             'Konto można założyć wyłącznie z Zaproszenia, na adres e-mail, na który zostało wysłane. Założenie Konta wymaga podania prawdziwych danych oraz akceptacji Regulaminu i Polityki prywatności.',
             'Konto może założyć osoba, która ukończyła 16 lat. Osoba młodsza może korzystać ze Strefy podopiecznego wyłącznie za pośrednictwem Konta rodzica lub opiekuna prawnego, który odpowiada za podane w nim dane i wyrażone zgody.',
+            'Osobie niepełnoletniej, która ma własne Konto, Trener udostępnia Strefę podopiecznego dopiero po otrzymaniu zgody jej rodzica lub opiekuna prawnego, zgodnie z §8 pkt 9 i 10.',
             'Umowa o prowadzenie Konta zostaje zawarta z chwilą jego założenia.',
             'Użytkownik dba o poufność swojego hasła i nie udostępnia Konta innym osobom.',
           ]} />
@@ -98,7 +99,7 @@ export function TermsPage() {
 
         <Section title="§6. Strefa podopiecznego">
           <Items items={[
-            'Strefę podopiecznego włącza Trener. Przed pierwszym jej otwarciem Podopieczny wyraża odrębną, dobrowolną zgodę na przetwarzanie danych dotyczących zdrowia (ocena wysiłku, limity kalorii, zdjęcia). Bez tej zgody plan treningowy pozostaje zamknięty, a reszta Konta działa normalnie.',
+            'Strefę podopiecznego włącza Trener. Przed pierwszym jej otwarciem Podopieczny wyraża odrębną, dobrowolną zgodę na przetwarzanie danych dotyczących zdrowia (ocena wysiłku, limity kalorii, zdjęcia); u osoby niepełnoletniej zgodę wyraża także jej rodzic lub opiekun prawny (§5). Bez tej zgody plan treningowy pozostaje zamknięty, a reszta Konta działa normalnie.',
             'Treningi i zadania dodane przez Trenera Podopieczny może oznaczać jako wykonane i komentować, ale nie może ich zmieniać ani usuwać. Wpisy dodane samodzielnie Podopieczny może zmieniać i usuwać.',
             `Zdjęcia przesłane przez Podopiecznego usuwane są automatycznie po ${PHOTO_RETENTION_DAYS} dniach. Materiały przekazane przez Trenera (filmy, wskazówki) pozostają dostępne przez cały czas współpracy.`,
             'Przy Treningu wspólnym pozostali uczestnicy widzą imię Podopiecznego. Wykonanie treningu, ocena wysiłku, komentarze i zdjęcia każdej osoby są widoczne wyłącznie dla niej i Trenera.',
