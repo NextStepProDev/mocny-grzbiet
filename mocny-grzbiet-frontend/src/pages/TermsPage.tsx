@@ -17,7 +17,7 @@ const PHOTO_RETENTION_DAYS = 30
  * Terms of service. Two authors, on purpose: the part about the website (account, rules of use,
  * data, blocking and deletion) is ours and describes what the code does — when the code changes,
  * this text changes with it. The rules of the cooperation itself (cancellations, contraindications,
- * liability) are the coach's: §8 is his text, word for word, and his to change.
+ * liability) are the coach's: §8 is his "Regulamin współpracy", word for word, and his to change.
  */
 export function TermsPage() {
   return (
@@ -114,18 +114,33 @@ export function TermsPage() {
           ]} />
         </Section>
 
-        <Section title="§8. Zasady współpracy z Trenerem">
-          {/* The coach's own words (his reply to the e-mail of 13.11.2026), word for word. Do not change,
-              add or swap his words: it is his text and his responsibility. Only spelling, punctuation
-              and capitalisation are corrected (Mateusz, 03.12.2026); the layout (lists, his lines as
-              headings) is ours. */}
-          <div className="space-y-6">
-            <p className="text-surface-400 text-sm leading-relaxed">
-              Jeśli chodzi o przesuwanie i odwoływanie treningów, to chciałbym najpóźniej 24 godziny przed treningiem (żeby zyskać trochę dnia, zacząłem ludzi łączyć w pary, co trochę ogranicza mi możliwości zmian 🙈). Unormowałem po prostu kwotę dla jednej osoby na wypadek, gdyby druga nie przyszła, a przy treningu w dwie osoby wychodzi dla każdego nieco taniej.
-            </p>
+        <Section title="§8. Regulamin współpracy z Trenerem">
+          {/* The coach's own "Regulamin współpracy" (his e-mail of 03.12.2026, which replaced his
+              earlier points), word for word, with his own numbering. Do not change, add or swap his
+              words: it is his text and his responsibility. Only spelling, punctuation and
+              capitalisation may be corrected (Mateusz, 03.12.2026); the layout is ours. */}
+          <div className="space-y-8">
+            <SubSection title="1. Postanowienia ogólne">
+              <Lines items={[
+                'Regulamin określa zasady korzystania z usług treningów personalnych świadczonych przez Kacpra Dąbrowskiego.',
+                'Regulamin skierowany jest zarówno do osób aktualnie korzystających z treningów personalnych, jak i osób zainteresowanych rozpoczęciem współpracy.',
+                'Treningi odbywają się w prywatnym gabinecie treningowym, po wcześniejszym ustaleniu terminu z trenerem.',
+                'Rozpoczęcie współpracy oraz korzystanie z usług trenera oznacza zapoznanie się z regulaminem i akceptację jego postanowień.',
+                'Treningi mają charakter sportowo-rekreacyjny i służą poprawie sprawności fizycznej, kondycji, siły oraz ogólnego samopoczucia. Nie zastępują konsultacji lekarskich, fizjoterapeutycznych ani leczenia.',
+                'Plan treningowy oraz dobór ćwiczeń ustalane są indywidualnie, z uwzględnieniem celów, możliwości fizycznych i stanu zdrowia podopiecznego.',
+                'Trener zastrzega sobie prawo do odmowy rozpoczęcia lub kontynuowania współpracy w przypadku wystąpienia okoliczności mogących zagrażać zdrowiu lub bezpieczeństwu podopiecznego albo uniemożliwiających prawidłowe prowadzenie treningów.',
+                'Wszelkie kwestie dotyczące organizacji treningów, terminów i bieżącej współpracy ustalane są bezpośrednio pomiędzy trenerem a podopiecznym.',
+              ]} />
+            </SubSection>
 
-            <SubSection title="Przeciwwskazania: bezwzględne i względne">
-              <h4 className="text-surface-200 text-sm font-semibold mb-2">Bezwzględne:</h4>
+            <SubSection title="2. Przeciwwskazania do aktywności fizycznej">
+              <Lines items={[
+                'Przed rozpoczęciem współpracy podopieczny zobowiązany jest poinformować trenera o swoim stanie zdrowia, przebytych chorobach, urazach oraz innych okolicznościach mogących mieć wpływ na bezpieczeństwo treningu.',
+              ]} />
+              <h4 className="text-surface-200 text-sm font-semibold mt-5 mb-2">Przeciwwskazania bezwzględne</h4>
+              <Lines items={[
+                'Do stanów, w których należy zrezygnować z treningu do czasu oceny lekarskiej i uzyskania zgody na powrót do aktywności, należą między innymi:',
+              ]} />
               <Bullets items={[
                 'Ostry zawał serca.',
                 'Niestabilna choroba wieńcowa.',
@@ -137,7 +152,10 @@ export function TermsPage() {
                 'Ostre stany zapalne i choroby zakaźne.',
                 'Ciężkie, niekontrolowane nadciśnienie tętnicze.',
               ]} />
-              <h4 className="text-surface-200 text-sm font-semibold mt-4 mb-2">Względne:</h4>
+              <h4 className="text-surface-200 text-sm font-semibold mt-5 mb-2">Przeciwwskazania względne</h4>
+              <Lines items={[
+                'W przypadku poniższych schorzeń i dolegliwości trening może być możliwy, jednak wymaga indywidualnego dostosowania ćwiczeń, intensywności i obciążeń, a w razie potrzeby również konsultacji lekarskiej:',
+              ]} />
               <Bullets items={[
                 'Nadciśnienie tętnicze.',
                 'Cukrzyca.',
@@ -147,48 +165,105 @@ export function TermsPage() {
                 'Przewlekłe choroby serca.',
                 'Wady postawy i przewlekłe bóle kręgosłupa.',
                 'Osteoporoza.',
-                'Ciąża (w zależności od jej przebiegu).',
+                'Ciąża – w zależności od jej przebiegu.',
                 'Okres rekonwalescencji po urazach i operacjach.',
               ]} />
-              <p className="text-surface-400 text-sm leading-relaxed mt-3">
-                We względnych wiedza jest mi potrzebna do usystematyzowania doboru treningu do określonych zaburzeń.
-              </p>
-            </SubSection>
-
-            <SubSection title="Odpowiedzialność za bezpieczeństwo pacjenta">
-              <Bullets items={[
-                'Zapewnienie bezpiecznych warunków do wykonywania ćwiczeń.',
-                'Rozpoznawanie przeciwwskazań do aktywności fizycznej.',
-                'Obserwowanie reakcji pacjenta na wysiłek.',
-                'Zapobieganie urazom.',
+              <Lines className="mt-3" items={[
+                'W przypadku występowania przeciwwskazań względnych trener może poprosić o konsultację lekarską lub przedstawienie zaleceń dotyczących bezpiecznej aktywności fizycznej.',
               ]} />
             </SubSection>
 
-            <SubSection title="Odpowiedzialność za prawidłowy dobór ćwiczeń">
+            <SubSection title="3. Odpowiedzialność trenera">
+              <Lines items={['Trener zobowiązuje się do:']} />
               <Bullets items={[
-                'Dostosowanie ćwiczeń do wieku i stanu zdrowia pacjenta.',
-                'Uwzględnienie diagnozy i zaleceń lekarskich.',
-                'Dobór odpowiedniej intensywności i czasu treningu.',
-                'Kontrolowanie poprawności wykonywanych ruchów.',
-                'Stopniowe zwiększanie.',
+                'Zapewnienia możliwie bezpiecznych warunków do wykonywania ćwiczeń.',
+                'Uwzględniania wieku, kondycji i stanu zdrowia podopiecznego.',
+                'Doboru ćwiczeń, intensywności oraz obciążeń do indywidualnych możliwości.',
+                'Uwzględniania przekazanych zaleceń lekarskich.',
+                'Kontrolowania techniki wykonywanych ćwiczeń.',
+                'Obserwowania reakcji organizmu na wysiłek i reagowania na niepokojące objawy.',
+                'Stopniowego zwiększania trudności treningowej z uwzględnieniem możliwości podopiecznego.',
               ]} />
             </SubSection>
 
-            <SubSection title="Odpowiedzialność podopiecznego">
+            <SubSection title="4. Odpowiedzialność podopiecznego">
+              <Lines items={['Podopieczny zobowiązuje się do:']} />
               <Bullets items={[
-                'Wykonywanie ćwiczeń zgodnie z instrukcjami.',
-                'Przestrzeganie zaleconej liczby powtórzeń i czasu ćwiczeń.',
-                'Nieprzekraczanie wyznaczonych obciążeń.',
-                'Regularne uczestniczenie w zajęciach.',
+                'Wykonywania ćwiczeń zgodnie z instrukcjami trenera.',
+                'Przestrzegania zaleconej liczby powtórzeń, czasu ćwiczeń i wyznaczonych obciążeń.',
+                'Nieprzekraczania zaleconej intensywności treningowej.',
+                'Przestrzegania zasad bezpieczeństwa obowiązujących w gabinecie.',
+                'Punktualnego przychodzenia na umówione treningi.',
+                'Informowania trenera o wszelkich zmianach dotyczących stanu zdrowia.',
               ]} />
             </SubSection>
 
-            <SubSection title="Informowanie o stanie zdrowia">
-              <Bullets items={[
-                'Informowanie terapeuty o chorobach i dolegliwościach.',
-                'Zgłaszanie bólu, zawrotów głowy, duszności i złego samopoczucia.',
-                'Informowanie o przyjmowanych lekach, jeśli mogą mieć znaczenie dla ćwiczeń.',
-                'Zgłaszanie nowych urazów i zmian w stanie zdrowia.',
+            <SubSection title="5. Informowanie o stanie zdrowia">
+              <Lines items={[
+                'Przed rozpoczęciem współpracy podopieczny zobowiązany jest do złożenia oświadczenia dotyczącego swojego stanu zdrowia i możliwości uczestniczenia w treningach.',
+                'Podopieczny ma obowiązek poinformować trenera o chorobach, dolegliwościach, przebytych urazach oraz przyjmowanych lekach, jeżeli mogą mieć znaczenie dla bezpieczeństwa treningu.',
+                'Podopieczny zobowiązany jest zgłaszać ból, zawroty głowy, duszności, osłabienie lub inne niepokojące objawy.',
+                'Wszelkie nowe urazy i zmiany w stanie zdrowia należy zgłaszać przed rozpoczęciem kolejnego treningu.',
+                'W przypadku wystąpienia niepokojących objawów trener ma prawo przerwać lub odmówić przeprowadzenia treningu.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="6. Płatności, odwoływanie i przekładanie treningów">
+              <Lines items={[
+                'Płatność za trening dokonywana jest po zakończeniu każdej jednostki treningowej, gotówką, BLIK-iem na numer trenera, przelewem na konto firmowe.',
+                'Każdy trening należy odwołać lub przełożyć z minimum 24-godzinnym wyprzedzeniem.',
+                'Odwołanie treningu z krótszym wyprzedzeniem będzie rozpatrywane indywidualnie, z uwzględnieniem przyczyny i okoliczności odwołania.',
+                'Odwołanie lub przełożenie treningu odbywa się poprzez wiadomość SMS, rozmowę telefoniczną.',
+                'W przypadku spóźnienia podopiecznego trening kończy się o pierwotnie ustalonej godzinie. Spóźnienie nie stanowi podstawy do przedłużenia zajęć.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="7. Przygotowanie do treningu i zasady higieny">
+              <Lines items={[
+                'Podopieczny zobowiązany jest do posiadania odpowiedniego stroju sportowego na zmianę, dostosowanego do rodzaju wykonywanych ćwiczeń.',
+                'Na terenie gabinetu obowiązuje czyste, zmienione przed treningiem obuwie sportowe, przeznaczone wyłącznie do użytku wewnętrznego.',
+                'Każdy podopieczny powinien posiadać własny ręcznik, wykorzystywany podczas treningu.',
+                'Podopieczny zobowiązany jest do posiadania wody lub innego napoju umożliwiającego odpowiednie nawodnienie podczas wysiłku.',
+                'Należy dbać o higienę osobistą oraz utrzymywać porządek w miejscu wykonywania ćwiczeń.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="8. Zasady bezpieczeństwa i korzystania ze sprzętu">
+              <Lines items={[
+                'Podopieczny może korzystać ze sprzętu treningowego pod nadzorem trenera.',
+                'Samodzielne korzystanie ze sprzętu poza bezpośrednim nadzorem trenera jest możliwe wyłącznie po uzyskaniu jego uprzedniej zgody.',
+                'Podopieczny zobowiązany jest do korzystania ze sprzętu zgodnie z jego przeznaczeniem oraz instrukcjami trenera.',
+                'Wszelkie uszkodzenia sprzętu lub nieprawidłowości w jego działaniu należy niezwłocznie zgłaszać trenerowi.',
+                'Po zakończeniu ćwiczeń podopieczny zobowiązany jest do odłożenia używanego sprzętu na wyznaczone miejsce.',
+                'Podopieczny nie powinien uczestniczyć w treningu pod wpływem alkoholu, środków odurzających ani w przypadku złego samopoczucia, gorączki lub objawów infekcji.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="9. Osoby niepełnoletnie">
+              <Lines items={[
+                'Treningi osób niepełnoletnich odbywają się za wiedzą i zgodą rodzica lub opiekuna prawnego.',
+                'Rodzic lub opiekun prawny zobowiązany jest do przekazania informacji o stanie zdrowia osoby niepełnoletniej oraz ewentualnych przeciwwskazaniach do aktywności fizycznej.',
+                'Trener może poprosić o konsultację lekarską lub zalecenia dotyczące bezpiecznej aktywności fizycznej.',
+                'Współpraca z osobą niepełnoletnią odbywa się z uwzględnieniem jej wieku, możliwości fizycznych i stopnia rozwoju.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="10. Zdjęcia, nagrania i dokumentacja postępów">
+              <Lines items={[
+                'W trakcie współpracy mogą być wykonywane zdjęcia i nagrania wideo w celu dokumentowania postępów treningowych, analizy techniki ćwiczeń oraz prowadzenia indywidualnego profilu podopiecznego.',
+                'Materiały mogą być udostępniane na indywidualnym profilu podopiecznego, służącym do komunikacji i konsultacji z trenerem.',
+                'Dostęp do profilu i zgromadzonych materiałów mają wyłącznie trener oraz dany podopieczny, z uwzględnieniem osób upoważnionych, jeśli takie zostaną wskazane.',
+                'Wykonywanie i wykorzystywanie zdjęć oraz nagrań wymaga uprzedniej, dobrowolnej zgody podopiecznego, a w przypadku osób niepełnoletnich – odpowiedniej zgody rodzica lub opiekuna prawnego.',
+                'Materiały nie są publikowane w mediach społecznościowych ani udostępniane osobom trzecim bez odrębnej zgody.',
+              ]} />
+            </SubSection>
+
+            <SubSection title="11. Postanowienia końcowe">
+              <Lines items={[
+                'Rozpoczęcie współpracy oznacza akceptację niniejszego regulaminu.',
+                'Trener zastrzega sobie prawo do odmowy przeprowadzenia treningu, jeżeli istnieje uzasadnione podejrzenie, że jego wykonanie mogłoby zagrażać zdrowiu lub bezpieczeństwu podopiecznego.',
+                'Regulamin obowiązuje wszystkie osoby korzystające z usług treningowych Kacpra Dąbrowskiego.',
+                'Trener zastrzega sobie prawo do wprowadzania zmian w regulaminie, o których podopieczni zostaną poinformowani.',
               ]} />
             </SubSection>
           </div>
@@ -267,6 +342,16 @@ function Bullets({ items }: { items: string[] }) {
         <li key={item} className="text-surface-400 text-sm leading-relaxed pl-1">{item}</li>
       ))}
     </ul>
+  )
+}
+
+function Lines({ items, className = '' }: { items: string[]; className?: string }) {
+  return (
+    <div className={`space-y-2 mb-3 ${className}`}>
+      {items.map((item) => (
+        <p key={item} className="text-surface-400 text-sm leading-relaxed">{item}</p>
+      ))}
+    </div>
   )
 }
 
