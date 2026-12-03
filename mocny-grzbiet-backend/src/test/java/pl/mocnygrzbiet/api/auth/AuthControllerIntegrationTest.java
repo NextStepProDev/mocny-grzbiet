@@ -3,9 +3,11 @@ package pl.mocnygrzbiet.api.auth;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.ResultActions;
 import pl.mocnygrzbiet.BaseIntegrationTest;
+import pl.mocnygrzbiet.config.SecurityConfig;
 import pl.mocnygrzbiet.domain.auth.AuthToken;
 import pl.mocnygrzbiet.domain.auth.AuthTokenRepository;
 import pl.mocnygrzbiet.domain.auth.TokenType;
@@ -178,6 +180,45 @@ class AuthControllerIntegrationTest extends BaseIntegrationTest {
                     {"email":"wrongpw@test.com","password":"WrongPassword123"}
                     """))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldUpgradeALowerCostHashOnSuccessfulLogin() throws Exception {
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(SecurityConfig.BCRYPT_STRENGTH);
+        User user = new User("oldcost@test.com", "Jan", "Kowalski", null);
+        user.setPasswordHash(new BCryptPasswordEncoder(10).encode("TestPassword123"));
+        user.markEmailVerified();
+        userRepository.save(user);
+
+        mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"oldcost@test.com","password":"TestPassword123"}
+                    """))
+            .andExpect(status().isOk());
+
+        String stored = userRepository.findByEmailIgnoreCase("oldcost@test.com").orElseThrow().getPasswordHash();
+        assertFalse(encoder.upgradeEncoding(stored));
+        assertTrue(encoder.matches("TestPassword123", stored));
+    }
+
+    @Test
+    void shouldKeepALowerCostHashWhenThePasswordIsWrong() throws Exception {
+        String oldHash = new BCryptPasswordEncoder(10).encode("TestPassword123");
+        User user = new User("oldcostwrong@test.com", "Jan", "Kowalski", null);
+        user.setPasswordHash(oldHash);
+        user.markEmailVerified();
+        userRepository.save(user);
+
+        mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"oldcostwrong@test.com","password":"WrongPassword123"}
+                    """))
+            .andExpect(status().isBadRequest());
+
+        assertEquals(oldHash,
+            userRepository.findByEmailIgnoreCase("oldcostwrong@test.com").orElseThrow().getPasswordHash());
     }
 
     @Test
