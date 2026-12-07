@@ -102,6 +102,7 @@ Jeśli zmiana dotyka któregoś punktu — otwórz wskazany plik **przed** pisan
 
 **Obrazy i CI → [`INFRA.md`](INFRA.md)**
 - Obraz **pakuje** artefakt, który przeszedł testy (`app.jar` / `dist/` jadą z joba testowego artefaktem workflow). **`Dockerfile`, który kompiluje aplikację, to regres** — testowana i wdrażana byłaby inna kompilacja. Ręczny `docker build` wymaga wcześniej `./gradlew clean bootJar && cp build/libs/*.jar app.jar` (front: `npm run build`).
+- **Obrazy są wyłącznie `linux/arm64`** (06.12.2026) — serwer to Oracle Ampere A1. Joby `docker` i skany Trivy chodzą na `ubuntu-24.04-arm` z `TRIVY_PLATFORM=linux/arm64`. Powrót na `ubuntu-latest` bez `platforms` daje obraz amd64, który na serwerze pada z `exec format error` dopiero po deployu.
 - `COPY app.jar` stoi **nad** blokiem `addgroup … && chown -R app:app /app` — to ten `chown` czyni jara własnością usera kontenera. Przestawienie zostawia go rootowego i nic nie krzyczy.
 - Podmiana `@version@` w `application.yml` wymaga `inputs.property('appVersion', …)` w `processResources`. Bez tego po samym bumpie `VERSION` zadanie zostaje UP-TO-DATE: jar dostaje nową nazwę, ale w środku niesie **poprzedni** numer (odtworzone: `…-0.5.23.jar` z `version: '0.5.22'`), a `app.version` karmi Swagger i log startowy.
 - Wersja Node'a dla frontu żyje **tylko** w `mocny-grzbiet-frontend/.nvmrc`. Obraz nie zawiera już Node'a — nie dokładać drugiego miejsca.

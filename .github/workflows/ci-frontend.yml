@@ -108,7 +108,14 @@ jobs:
   docker:
     needs: lint-typecheck-build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # ⚠️ ARM RUNNER (2026-12-06). Production runs on Oracle Ampere A1 (aarch64). An image built on
+    # plain ubuntu-latest is amd64 and dies there with "exec format error" — visible only on the
+    # server, after the deploy. A native ARM runner (free on a public repository) is many times
+    # faster than QEMU. TRIVY_PLATFORM makes every scan in the job read the arm64 variant, the one
+    # production runs, instead of whatever Trivy would pick by default.
+    runs-on: ubuntu-24.04-arm
+    env:
+      TRIVY_PLATFORM: linux/arm64
     timeout-minutes: 30
     permissions:
       contents: read
@@ -166,6 +173,8 @@ jobs:
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: mocny-grzbiet-frontend
+          # Oracle Ampere A1 is arm64; an amd64 image will not start there (see runs-on above).
+          platforms: linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -228,7 +237,10 @@ jobs:
   # question every week against a fresh vulnerability database, with no commit required.
   scheduled-image-scan:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    # ARM like the docker job: scan the arm64 variant production actually pulls.
+    runs-on: ubuntu-24.04-arm
+    env:
+      TRIVY_PLATFORM: linux/arm64
     timeout-minutes: 15
     permissions:
       contents: read
