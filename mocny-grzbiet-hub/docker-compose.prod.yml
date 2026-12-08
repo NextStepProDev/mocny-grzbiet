@@ -107,9 +107,12 @@ services:
     mem_limit: 64m
     depends_on:
       - backend
+    # IPv4 only, on purpose: a bare "80:80" makes Docker listen on IPv6 too, through its userland
+    # proxy, which the origin firewall (iptables, IPv4, DOCKER-USER) never sees — and nginx would
+    # see the proxy's address instead of the visitor's. Cloudflare reaches us over IPv4 (A record).
     ports:
-      - "80:80"
-      - "443:443"
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./certs:/etc/nginx/certs:ro

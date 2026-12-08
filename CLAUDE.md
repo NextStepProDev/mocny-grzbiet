@@ -68,6 +68,7 @@ Jeśli zmiana dotyka któregoś punktu — otwórz wskazany plik **przed** pisan
 
 **SEO i nginx → [`API.md`](API.md)**
 - Gdy wrócą podstrony z podglądem dla botów (przepisanie na `/og/` po user-agencie w `nginx.conf`), lista botów **nigdy** nie zawiera wyszukiwarek — pętla przekierowań = „Redirect error" w Search Console. Dziś podgląd ma tylko strona główna; `seo-smoke.sh` i tak sprawdza, że Googlebot nie dostaje meta-refresh.
+- **`CF-Connecting-IP` i `X-Forwarded-For` do backendu zawsze `$remote_addr`** (07.12.2026), nigdy nagłówek klienta — `RateLimitFilter` czyta `CF-Connecting-IP` pierwszy, a nginx przepuszcza nienazwane nagłówki bez zmian. nginx wierzy nagłówkowi tylko od adresów z `set_real_ip_from`; ta sama lista karmi zaporę originu (`mocny-grzbiet-hub/origin-firewall.sh`), więc nowy zakres Cloudflare dopisuje się w jednym miejscu. Pilnuje `nginxForwardedHeaders.test.ts`.
 - Dokładasz zewnętrzny zasób → dopisz host do CSP w `nginx.conf` **i** do sekcji 4 w `seo-smoke.sh`. Dev server Vite nie wysyła CSP, więc lokalnie nic nie pęknie.
 - Zasób ładowany z cudzego serwera (osadzenie, miniatura, widget) **widzi adres IP odwiedzającego** — dopisz go też do sekcji 7 polityki prywatności i podbij `LAST_UPDATED`. Do 19.11.2026 polityka milczała o miniaturach YouTube. Cloudflare jest w sekcji 7 i w akapicie o przekazywaniu poza EOG od 19.11.2026 — z wyprzedzeniem, bo strona ruszy już za nim; gdyby jednak startowała bez Cloudflare, wpis trzeba zdjąć.
 
