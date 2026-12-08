@@ -65,6 +65,14 @@
     "privacyLink": "Pełne zasady przetwarzania — Polityka prywatności →",
     "updated": "Ustawienia zgody marketingowej zaktualizowane"
   },
+  "recording": {
+    "title": "Zdjęcia i nagrania od trenera",
+    "description": "Za Twoją zgodą trener może robić zdjęcia i nagrania wideo z Twoim udziałem podczas treningów i udostępniać je na Twoim profilu — żebyś w każdej chwili mógł/mogła zerknąć, jak poprawnie wykonać ćwiczenie. Nagrania wideo trener trzyma na swoim kanale YouTube jako niepubliczne: nie da się ich wyszukać, a obejrzy je tylko ktoś, kto ma link.",
+    "toggle": "Zgadzam się na zdjęcia i nagrania z moim udziałem.",
+    "withdrawHint": "Zgoda jest dobrowolna (art. 6 ust. 1 lit. a RODO i art. 81 prawa autorskiego) — plan treningowy działa tak samo bez niej. Możesz ją wycofać w każdej chwili, bez wpływu na zgodność z prawem tego, co było przed wycofaniem. Po wycofaniu trener nie nagrywa Cię więcej i usuwa nagrania z Twojego profilu oraz z YouTube.",
+    "privacyLink": "Zasady przechowywania nagrań — Polityka prywatności →",
+    "updated": "Ustawienia zgody na nagrania zaktualizowane"
+  },
   "sessions": {
     "title": "Aktywne sesje",
     "description": "Wyloguj się ze wszystkich urządzeń, na których masz aktywne logowanie — przydatne, gdy korzystasz z cudzego komputera lub podejrzewasz, że ktoś ma dostęp do Twojego konta. Wylogowanie obejmie także to urządzenie, więc po jego użyciu zalogujesz się ponownie.",

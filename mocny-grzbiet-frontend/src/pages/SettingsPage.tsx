@@ -164,6 +164,16 @@ export function SettingsPage() {
     }
   }
 
+  const handleRecordingToggle = async () => {
+    try {
+      await authApi.updateRecordingConsent(!user?.recordingConsent)
+      await refreshUser()
+      showToast(t('recording.updated'))
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error')
+    }
+  }
+
   const handleDeleteAccount = async () => {
     setDeleteLoading(true)
     try {
@@ -348,26 +358,11 @@ export function SettingsPage() {
         <p className="text-sm text-surface-400 mb-4">{t('marketing.description')}</p>
         <div className="flex items-center justify-between gap-4">
           <span id="marketing-toggle-label" className="text-surface-300">{t('marketing.toggle')}</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={user?.marketingConsent ?? false}
-            aria-labelledby="marketing-toggle-label"
-            onClick={handleMarketingToggle}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-              // On is the white track. Both states used to be a mid grey (primary-600 and
-              // surface-600 are the same value in the monochrome palette), so on and off looked alike.
-              user?.marketingConsent ? 'bg-white' : 'bg-surface-600'
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full transition-transform ${
-                user?.marketingConsent ? 'bg-surface-950' : 'bg-white'
-              } ${
-                user?.marketingConsent ? 'translate-x-6' : 'translate-x-1'
-              }`}
-            />
-          </button>
+          <ConsentSwitch
+            checked={user?.marketingConsent ?? false}
+            labelledBy="marketing-toggle-label"
+            onToggle={handleMarketingToggle}
+          />
         </div>
         <p className="text-xs text-surface-500 mt-3">{t('marketing.unsubscribeHint')}</p>
         <Link
@@ -378,6 +373,31 @@ export function SettingsPage() {
           {t('marketing.privacyLink')}
         </Link>
       </section>
+
+      {/* Only a coaching client can be recorded by the coach (terms §8 point 10), and only once the
+          plan's entry screen is behind them — that screen is where the consent is first offered. */}
+      {user?.isAthlete && user.trainingConsent && (
+        <section className="mb-5 rounded-2xl border border-white/[0.07] bg-surface-900 p-6 sm:p-7">
+          <h2 className="text-lg font-semibold text-surface-100 mb-1">{t('recording.title')}</h2>
+          <p className="text-sm text-surface-400 mb-4">{t('recording.description')}</p>
+          <div className="flex items-center justify-between gap-4">
+            <span id="recording-toggle-label" className="text-surface-300">{t('recording.toggle')}</span>
+            <ConsentSwitch
+              checked={user.recordingConsent}
+              labelledBy="recording-toggle-label"
+              onToggle={handleRecordingToggle}
+            />
+          </div>
+          <p className="text-xs text-surface-500 mt-3">{t('recording.withdrawHint')}</p>
+          <Link
+            to="/polityka-prywatnosci#nagrania"
+            target="_blank"
+            className="inline-block mt-2 text-xs text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+          >
+            {t('recording.privacyLink')}
+          </Link>
+        </section>
+      )}
 
       <section className="mb-5 rounded-2xl border border-white/[0.07] bg-surface-900 p-6 sm:p-7">
         <h2 className="text-lg font-semibold text-surface-100 mb-1">{t('sessions.title')}</h2>
@@ -425,5 +445,33 @@ export function SettingsPage() {
         )}
       </section>
     </div>
+  )
+}
+
+/** On/off switch for a consent; on is the white track. */
+function ConsentSwitch({ checked, labelledBy, onToggle }: {
+  checked: boolean
+  labelledBy: string
+  onToggle: () => void
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-labelledby={labelledBy}
+      onClick={onToggle}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+        // Both states used to be a mid grey (primary-600 and surface-600 are the same value in the
+        // monochrome palette), so on and off looked alike.
+        checked ? 'bg-white' : 'bg-surface-600'
+      }`}
+    >
+      <span
+        className={`inline-block h-4 w-4 transform rounded-full transition-transform ${
+          checked ? 'bg-surface-950 translate-x-6' : 'bg-white translate-x-1'
+        }`}
+      />
+    </button>
   )
 }

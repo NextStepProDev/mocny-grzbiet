@@ -83,6 +83,7 @@ Jeśli zmiana dotyka któregoś punktu — otwórz wskazany plik **przed** pisan
 - Nowa ścieżka, którą trener zapisuje trening, woła `TrainingChangeRecorder` (`added` / `changed` / `cancelled`) — inaczej podopieczny nie dostanie maila o zmianie, a nic nie krzyknie.
 - Klasa ze `@Scheduled` **nie może** deklarować `@Transactional` na innej metodzie — samowywołanie omija proxy i adnotacja milczy. Pilnuje `SchedulerTransactionArchTest`.
 - Poszerzenie zakresu danych zdrowotnych = **nowa zgoda** (wyzerowanie `training_consent_at`), nie dopisek do listy.
+- **Plan otwiera zgoda art. 9 i oświadczenie o zdrowiu (V12), nigdy zgoda na nagrania** — ta jest dobrowolna (wizerunek, art. 81 pr. aut.), więc nie może niczego blokować; niezaznaczona na ekranie wejścia nie cofa wcześniejszej, cofa ją tylko przełącznik w ustawieniach. Filmów z YouTube aplikacja nie usuwa: polityka (sekcja 5, `id="nagrania"`) obiecuje, że robi to trener. Pilnuje `TrainingConsentIntegrationTest`.
 - Godzina treningu (`LocalTime`) w encji ma `@JdbcType(LocalTimeJdbcType.class)`. Bez tego `hibernate.jdbc.time_zone: UTC` zapisuje 18:00 jako 17:00 i cofa to przy odczycie — ekran się zgadza, a każdy odczyt SQL-em (eksport RODO, kolejka maili) jest o godzinę za wcześnie (znalezione w testach ręcznych 20.11.2026). Pilnuje `LocalTimeColumnArchTest`. ⚠️ **Sama adnotacja na polu NIE wystarcza:** naprawia kolumnę, ale parametr porównywany z nią w zapytaniu (`t.startTime <= :hour`) zostaje na starym wiązaniu i rozjeżdża się o godzinę (znalezione 30.11.2026 w climbing). Dlatego `domain/training/package-info.java` ma `@JdbcTypeRegistration(LocalTimeJdbcType, Types.TIME)` — działa na całą jednostkę persystencji, kolumny i parametry. Fire Academy miała tę samą konfigurację i pola `LocalTime` bez adnotacji (`Event`, `PersonalTraining`, `TrainingDeletion`, `TrainingSlot`; sprawdzone w kodzie 20.11.2026) — przeniesione 29.11.2026 (FA 0.5.38, migracja V43 przesunęła tam zapisane godziny).
 
 **Prywatne notatki właściciela → [`DECISIONS-TRAINING.md`](DECISIONS-TRAINING.md)**
@@ -147,7 +148,7 @@ CLAUDE.md · API.md · MIGRATIONS.md · DECISIONS-SECURITY.md · DECISIONS-TRAIN
 
 ## Baza danych — Flyway
 
-**Obecny stan: V11 (V1 schemat startowy, V2 zaproszenia, V3 materiały, V4 serie treningów, V5 dni wolne trenera, V6 blokada konta, V7 kolejka maili o zmianach w planie, V8 treningi wspólne, V9 wersja regulaminu, V10 wersja sesji, V11 moment zapisu osiągnięcia celu; jeszcze nigdzie niewdrożone). Kolejna migracja: V12.**
+**Obecny stan: V12 (V1 schemat startowy, V2 zaproszenia, V3 materiały, V4 serie treningów, V5 dni wolne trenera, V6 blokada konta, V7 kolejka maili o zmianach w planie, V8 treningi wspólne, V9 wersja regulaminu, V10 wersja sesji, V11 moment zapisu osiągnięcia celu, V12 oświadczenie o zdrowiu i zgoda na nagrania; jeszcze nigdzie niewdrożone). Kolejna migracja: V13.**
 
 `V1__initial_schema.sql` to sklejka V1–V42 z Fire Academy bez tabel wyciętych funkcji — jak powstała
 i jak sprawdzono, że jest identyczna → [`MIGRATIONS.md`](MIGRATIONS.md).

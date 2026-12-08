@@ -9,6 +9,11 @@ import { CONTACT_EMAIL } from '../../config/site'
 // Same one-liner the auth pages use — the repo has no shared error helper.
 const getErrorMessage = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
+const CHECK_ROW =
+  'flex cursor-pointer items-start gap-3 rounded-xl bg-surface-800/50 p-4 transition-colors hover:bg-surface-800/80'
+const CHECKBOX =
+  'mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-surface-600 bg-surface-900 text-primary-600 focus:ring-2 focus:ring-primary-500'
+
 interface Props {
   /** Re-reads the profile so the stored consent flips the gate off. */
   onAccepted: () => Promise<void>
@@ -23,6 +28,10 @@ interface Props {
  * unticked and a submit button disabled until it is ticked. Shown to every client whose consent is
  * not on record, including those who have used the calendar for months (no migration backfills it).
  *
+ * The same screen takes the coach's health statement (terms §8 point 5, wording his) — also required
+ * — and offers the consent to being recorded (§8 point 10). That one is optional and starts
+ * unticked: it must stay voluntary, so the button never waits for it.
+ *
  * Rendered instead of the calendar rather than as a dialog over it: nothing may load calendar
  * content before consent (the API 409s regardless), the client needs room to read the policy, and
  * a dialog with no way out would make the consent look coerced.
@@ -30,15 +39,17 @@ interface Props {
 export function TrainingConsentGate({ onAccepted }: Props) {
   const { t } = useTranslation('calendar')
   const [checked, setChecked] = useState(false)
+  const [statement, setStatement] = useState(false)
+  const [recording, setRecording] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const accept = async () => {
-    if (!checked) return
+    if (!checked || !statement) return
     setSaving(true)
     setError(null)
     try {
-      await authApi.grantTrainingConsent()
+      await authApi.grantTrainingConsent(statement, recording)
       await onAccepted()
     } catch (e) {
       setError(getErrorMessage(e))
@@ -86,12 +97,12 @@ export function TrainingConsentGate({ onAccepted }: Props) {
           <ExternalLink className="h-3.5 w-3.5" />
         </Link>
 
-        <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl bg-surface-800/50 p-4 transition-colors hover:bg-surface-800/80">
+        <label className={`${CHECK_ROW} mt-6`}>
           <input
             type="checkbox"
             checked={checked}
             onChange={(e) => setChecked(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-surface-600 bg-surface-900 text-primary-600 focus:ring-2 focus:ring-primary-500"
+            className={CHECKBOX}
           />
           <span className="text-sm leading-relaxed text-surface-300">
             <Trans
@@ -112,13 +123,53 @@ export function TrainingConsentGate({ onAccepted }: Props) {
           </span>
         </label>
 
+        <label className={`${CHECK_ROW} mt-3`}>
+          <input
+            type="checkbox"
+            checked={statement}
+            onChange={(e) => setStatement(e.target.checked)}
+            className={CHECKBOX}
+          />
+          <span className="text-sm leading-relaxed text-surface-300">
+            <Trans
+              i18nKey="consent.healthStatement"
+              ns="calendar"
+              components={{
+                1: (
+                  <Link
+                    to="/regulamin"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary-400 underline transition-colors hover:text-primary-300"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                ),
+              }}
+            />
+          </span>
+        </label>
+
+        <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-surface-300">
+          {t('consent.recordingTitle')}
+        </p>
+        <label className={`${CHECK_ROW} mt-3`}>
+          <input
+            type="checkbox"
+            checked={recording}
+            onChange={(e) => setRecording(e.target.checked)}
+            className={CHECKBOX}
+          />
+          <span className="text-sm leading-relaxed text-surface-300">{t('consent.recordingCheckbox')}</span>
+        </label>
+        <p className="mt-2 text-xs leading-relaxed text-surface-500">{t('consent.recordingNote')}</p>
+
         {error && <p className="mt-4 text-center text-sm text-rose-400">{error}</p>}
 
         <Button
           variant="primary"
           size="lg"
           className="mt-6 w-full"
-          disabled={!checked}
+          disabled={!checked || !statement}
           loading={saving}
           onClick={accept}
         >

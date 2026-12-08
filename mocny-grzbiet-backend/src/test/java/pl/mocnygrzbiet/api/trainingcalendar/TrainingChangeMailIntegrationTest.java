@@ -49,6 +49,7 @@ class TrainingChangeMailIntegrationTest extends BaseIntegrationTest {
         User user = userRepository.findByEmail(CLIENT).orElseThrow();
         user.setAthlete(true);
         user.grantTrainingConsent();
+        user.confirmHealthStatement();
         userRepository.save(user);
         return token;
     }

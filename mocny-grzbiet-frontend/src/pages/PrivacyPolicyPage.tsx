@@ -5,7 +5,7 @@ import { GOOGLE_LOGIN_ENABLED } from '../config/features'
 import { BUSINESS, CONTACT_EMAIL, CONTACT_PHONE } from '../config/site'
 import { PageHeader } from '../components/ui/PageHeader'
 
-const LAST_UPDATED = '3 grudnia 2026'
+const LAST_UPDATED = '8 grudnia 2026'
 
 /**
  * Google sign-in appears here only while {@link GOOGLE_LOGIN_ENABLED} is on. The client chose e-mail and
@@ -139,6 +139,9 @@ export function PrivacyPolicyPage() {
               'Cele treningowe ustawione przez trenera oraz data ich osiągnięcia',
               'Materiały treningowe przypisane do treningu (filmy z ćwiczeniami)',
               'Materiały przekazane Ci przez trenera na stałe (filmy z ćwiczeniami i wskazówki) wraz z Twoimi pytaniami do nich',
+              'Oświadczenie o braku przeciwwskazań do treningu, którego wymaga regulamin, wraz z datą i godziną jego złożenia',
+              'Zgoda na zdjęcia i nagrania z Twoim udziałem (opcjonalna) wraz z datą i godziną jej udzielenia',
+              'Zdjęcia i nagrania wideo z Twoim udziałem — wyłącznie jeśli wyrazisz na nie zgodę (szczegóły w punkcie 5)',
             ]} />
             <p className="text-surface-500 text-sm mt-3 leading-relaxed">
               Wszystkie te dane są widoczne dla trenera prowadzącego — to podstawowy sens tej funkcji
@@ -218,6 +221,14 @@ export function PrivacyPolicyPage() {
             <LegalBasis
               purpose="Dzienne limity kalorii, oceny odczuwalnego wysiłku, komentarze po treningu i dołączane do nich zdjęcia"
               basis="Art. 9 ust. 2 lit. a RODO — Twoja wyraźna, dobrowolna zgoda na przetwarzanie danych dotyczących zdrowia. Wyrażasz ją jednorazowo, zaznaczając osobne oświadczenie przed pierwszym otwarciem planu treningowego, i możesz ją w każdej chwili wycofać (patrz punkt 5). Traktujemy te dane jako dane szczególnej kategorii i chronimy je surowiej niż pozostałe: widzi je wyłącznie Twój trener prowadzący."
+            />
+            <LegalBasis
+              purpose="Oświadczenie o braku przeciwwskazań do treningu"
+              basis="Art. 6 ust. 1 lit. b RODO — wymaga go regulamin współpracy z trenerem, a skoro dotyczy zdrowia, także art. 9 ust. 2 lit. a RODO (składasz je na tym samym ekranie co zgodę na dane o zdrowiu). Przechowujemy je również jako dowód na wypadek sporu — art. 9 ust. 2 lit. f RODO (ustalenie, dochodzenie lub obrona roszczeń)."
+            />
+            <LegalBasis
+              purpose="Zdjęcia i nagrania wideo z Twoim udziałem, udostępniane na Twoim profilu"
+              basis="Art. 6 ust. 1 lit. a RODO oraz art. 81 ust. 1 ustawy o prawie autorskim i prawach pokrewnych — Twoja dobrowolna, odrębna zgoda na utrwalenie i udostępnienie wizerunku, którą możesz w każdej chwili wycofać w ustawieniach konta. Jeśli z nagrania da się odczytać informacje o zdrowiu, obejmuje je też zgoda z art. 9 ust. 2 lit. a RODO (punkt 5)."
             />
             <LegalBasis
               purpose="Bezpieczeństwo systemu (blokada konta po nieudanych logowaniach, rate limiting)"
@@ -311,6 +322,47 @@ export function PrivacyPolicyPage() {
             </p>
           </SubSection>
 
+          <SubSection title="Oświadczenie o stanie zdrowia">
+            <p className="text-surface-400 text-sm leading-relaxed">
+              Regulamin współpracy z trenerem wymaga, by przed treningami potwierdzić brak przeciwwskazań
+              bezwzględnych i poinformować trenera o przeciwwskazaniach względnych. Oświadczenie składasz
+              jednym zaznaczeniem na tym samym ekranie co zgodę na dane o zdrowiu, przed pierwszym otwarciem
+              planu. Zapisujemy wyłącznie fakt złożenia oświadczenia oraz jego datę i godzinę — nie pytamy o
+              żadne choroby ani wyniki badań. O przeciwwskazaniach względnych rozmawiasz z trenerem bezpośrednio.
+            </p>
+          </SubSection>
+
+          <SubSection id="nagrania" title="Zdjęcia i nagrania od trenera">
+            <p className="text-surface-400 text-sm leading-relaxed">
+              Trener może czasem nagrać Cię podczas treningu albo zrobić zdjęcie — żebyś mógł/mogła później
+              sprawdzić, jak poprawnie wykonać ćwiczenie, i żeby dokumentować postępy. Robi to{' '}
+              <span className="text-surface-200 font-medium">wyłącznie za Twoją odrębną zgodą</span>. Zgoda jest
+              dobrowolna: plan treningowy działa bez niej tak samo. Możesz ją wyrazić przy pierwszym otwarciu
+              planu albo później w ustawieniach konta i tam też w każdej chwili ją wycofać.
+            </p>
+            <p className="text-surface-400 text-sm leading-relaxed mt-3">
+              <span className="text-surface-200 font-medium">Nagrania wideo</span> trener umieszcza na swoim
+              kanale YouTube jako <span className="text-surface-200 font-medium">niepubliczne</span> i dodaje
+              do materiałów na Twoim profilu, gdzie widzicie je tylko Ty i on. Film niepubliczny nie pojawia się
+              w wynikach wyszukiwania ani na kanale, ale obejrzy go każdy, kto zna jego link — dlatego nie
+              udostępniamy tych linków nikomu poza Tobą i prosimy, żebyś Ty też ich nie przekazywał/-a dalej.
+              Nagrania przechowuje Google LLC (właściciel YouTube) na swoich serwerach, również poza EOG
+              (patrz punkt 7).
+            </p>
+            <p className="text-surface-400 text-sm leading-relaxed mt-3">
+              <span className="text-surface-200 font-medium">Zdjęcia</span> trener przesyła Ci w wiadomości przy
+              treningu — tak jak każde zdjęcie w planie usuwamy je automatycznie po 30 dniach.
+            </p>
+            <p className="text-surface-400 text-sm leading-relaxed mt-3">
+              <span className="text-surface-200 font-medium">Usuwanie:</span> serwis nie ma dostępu do kanału
+              YouTube trenera, więc filmy z YouTube usuwa trener ręcznie — bez zbędnej zwłoki po wycofaniu
+              zgody, a w każdym razie najpóźniej w ciągu 30 dni od zakończenia współpracy, usunięcia planu lub
+              konta. Możesz też w każdej chwili poprosić o usunięcie konkretnego nagrania, pisząc na adres
+              podany w punkcie 1. Wycofanie zgody nie wpływa na zgodność z prawem tego, co działo się przed
+              wycofaniem.
+            </p>
+          </SubSection>
+
           <SubSection title="Podopieczni niepełnoletni">
             <p className="text-surface-400 text-sm leading-relaxed">
               Dane dotyczące zdrowia osoby niepełnoletniej przetwarzamy wyłącznie za zgodą rodzica lub opiekuna
@@ -318,6 +370,17 @@ export function PrivacyPolicyPage() {
               serwisem. Osoba, która ukończyła 16 lat, może mieć własne konto i przy pierwszym otwarciu planu
               wyraża zgodę także sama; osoba młodsza korzysta z planu na koncie rodzica lub opiekuna. Opiekun
               może wycofać zgodę na tych samych zasadach, pisząc na adres kontaktowy.
+            </p>
+            <p className="text-surface-400 text-sm leading-relaxed mt-3">
+              Tak samo jest ze zdjęciami i nagraniami: osobę niepełnoletnią trener nagrywa wyłącznie za zgodą
+              rodzica lub opiekuna prawnego, którą odbiera przed pierwszym nagraniem, nawet jeśli sama osoba
+              zaznaczyła zgodę w serwisie. Opiekun może tę zgodę wycofać w każdej chwili, pisząc na adres
+              kontaktowy — trener usuwa wtedy nagrania tak, jak opisaliśmy wyżej.
+            </p>
+            <p className="text-surface-400 text-sm leading-relaxed mt-3">
+              Regulamin współpracy mówi o dostępie do profilu „osób upoważnionych”. Rozumiemy przez to
+              wyłącznie rodzica lub opiekuna prawnego osoby niepełnoletniej. Nikomu innemu nie dajemy dostępu
+              do Twojego profilu ani nagrań.
             </p>
           </SubSection>
         </Section>
@@ -359,6 +422,18 @@ export function PrivacyPolicyPage() {
               automatycznie <span className="text-surface-200 font-medium">30 dni</span> po wysłaniu, niezależnie
               od tego, czy współpraca trwa. Treść komentarza zostaje, znika sam obraz. Wcześniej możesz usunąć
               każde swoje zdjęcie samodzielnie.
+            </p>
+            <p>
+              <span className="text-surface-200 font-medium">Oświadczenie o stanie zdrowia i zgoda na nagrania</span>{' '}
+              — przechowywane, dopóki trwa Twój plan treningowy. Wyłączenie planu przez trenera kasuje oba
+              wpisy, więc przy ponownym włączeniu prosimy o nie od nowa. Zgodę na nagrania kasuje też jej
+              wycofanie w ustawieniach.
+            </p>
+            <p>
+              <span className="text-surface-200 font-medium">Nagrania wideo z Twoim udziałem</span> — link
+              w materiałach na profilu usuwamy razem z planem lub kontem; sam film trener usuwa z YouTube bez
+              zbędnej zwłoki po wycofaniu zgody, a najpóźniej w ciągu 30 dni od zakończenia współpracy
+              (szczegóły w punkcie 5).
             </p>
             <p>
               <span className="text-surface-200 font-medium">Kopie zapasowe</span> — przechowywane do 7 dni na
@@ -409,6 +484,10 @@ export function PrivacyPolicyPage() {
                 description="Osoby, które wybiorą logowanie przez Google, uwierzytelnia Google — to Google potwierdza nam tożsamość i przekazuje imię, nazwisko oraz adres e-mail. Nie przekazujemy Google żadnych danych o Twoich treningach ani planie 1:1. Kto zakłada konto adresem e-mail i hasłem, nie ma z tym nic wspólnego."
               />
             )}
+            <InfoItem
+              title="Google LLC (YouTube — nagrania z Twoim udziałem)"
+              description="Tylko jeśli zgodzisz się na nagrania: trener przechowuje je na swoim kanale YouTube jako niepubliczne. Google trzyma je na swoich serwerach i przetwarza na zasadach swojej polityki prywatności (policies.google.com/privacy). Szczegóły i zasady usuwania — punkt 5."
+            />
             <InfoItem
               title="Google LLC (kopie zapasowe)"
               description="Zaszyfrowane kopie zapasowe bazy danych i przesłanych plików przechowywane są na prywatnym, niepublicznym dysku Google Drive. Kopia obejmuje całą bazę, a więc również dane planu treningowego 1:1. Google nie ma dostępu do treści kopii — są zaszyfrowane przed wysłaniem."
@@ -521,9 +600,10 @@ function Section({ id, title, children }: { id?: string; title: string; children
   )
 }
 
-function SubSection({ title, children }: { title: string; children: React.ReactNode }) {
+function SubSection({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="mb-4">
+    // scroll-mt: reached through a #hash link from the account settings
+    <div id={id} className="mb-4 scroll-mt-24">
       <h3 className="text-sm font-semibold text-surface-300 uppercase tracking-wider mb-2">{title}</h3>
       {children}
     </div>

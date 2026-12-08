@@ -51,6 +51,6 @@ public class AdminAthleteService {
                 ? "/api/files/" + AVATAR_FOLDER + "/" + user.getAvatarFilename()
                 : null;
         return new AthleteSummary(user.getId(), user.getFirstName(), user.getLastName(),
-                user.getEmail(), avatarUrl, unreadCount);
+                user.getEmail(), avatarUrl, unreadCount, user.hasRecordingConsent());
     }
 }

@@ -305,6 +305,25 @@ jest wyłącznie dowód zgody — żadne dane. Tutaj tekst zgody od startu nie z
 zawiera zdjęcia. **Dokładając cokolwiek do `consent.items` po starcie produkcji, powtórz ten ruch**
 w nowej migracji (`UPDATE users SET training_consent_at = NULL`).
 
+### Oświadczenie o zdrowiu i zgoda na nagrania (V12, 08.12.2026)
+
+Regulamin współpracy Kacpra (§8 pkt 5 i 10) wymaga dwóch rzeczy, których aplikacja nie zbierała:
+
+- **Oświadczenie o braku przeciwwskazań** (`users.health_statement_at`) — tekst Kacpra dosłownie, na
+  tym samym ekranie co zgoda art. 9. Bez niego plan zostaje zamknięty (`canOpenTrainingPlan`), a
+  serwer nie zapisze go za podopiecznego (`healthStatement: false` → 400). To nie zgoda RODO, tylko
+  deklaracja, więc nie trafia do `consent.items`.
+- **Zgoda na zdjęcia i nagrania** (`users.recording_consent_at`) — **dobrowolna**: plan otwiera się
+  bez niej, przycisk na nią nie czeka, przełącznik w ustawieniach ją cofa. Trener widzi stan przy
+  materiałach podopiecznego. Nagrania to filmy na YouTube Kacpra jako niepubliczne, dodawane do
+  materiałów na stałe (V3), zdjęcia idą w wiadomości i znikają po 30 dniach (decyzja Mateusza
+  08.12.2026: zdjęcia na stałe dopiero, gdy Kacper o nie poprosi). Filmów z YouTube aplikacja nie
+  usuwa — robi to trener ręcznie, i tak to opisuje polityka (sekcja 5, `id="nagrania"`).
+
+Obie kolumny zeruje zdjęcie flagi `is_athlete`, tak jak zgodę art. 9. Pozycja o materiałach
+w `consent.items` doszła **przed** pierwszym wdrożeniem, więc zerowanie `training_consent_at` nie
+było potrzebne (patrz wyżej).
+
 ### Osobny prefiks uploadu
 
 `POST /api/user/my-training/photos` i `POST /api/admin/training-photos` leżą **poza** prefiksami

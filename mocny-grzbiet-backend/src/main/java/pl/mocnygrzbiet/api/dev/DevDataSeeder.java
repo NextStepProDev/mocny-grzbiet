@@ -161,6 +161,7 @@ public class DevDataSeeder implements CommandLineRunner {
             u.setAthlete(true);
             if (consented) {
                 u.grantTrainingConsent();
+                u.confirmHealthStatement();
             }
             u = users.save(u);
         }

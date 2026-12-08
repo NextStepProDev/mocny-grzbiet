@@ -20,7 +20,8 @@ import java.util.UUID;
 
 /**
  * Blocks the client side of the 1-on-1 calendar until the client has given explicit consent to
- * processing its health data (GDPR art. 9(2)(a) — see V1, users.training_consent_at).
+ * processing its health data (GDPR art. 9(2)(a) — see V1, users.training_consent_at) and made the
+ * coach's health statement (V12, users.health_statement_at).
  * <p>
  * It sits in front of {@code /api/user/my-training/**} rather than inside
  * {@link pl.mocnygrzbiet.api.trainingcalendar.TrainingAccessService} for one reason: that service's
@@ -64,7 +65,8 @@ public class TrainingConsentInterceptor implements HandlerInterceptor {
         if (user == null || !user.isAthlete()) {
             return true;
         }
-        if (user.hasTrainingConsent()) {
+        // The health statement from the coach's terms is made on the same screen, so one gate covers both.
+        if (user.canOpenTrainingPlan()) {
             return true;
         }
         writeConflict(response);

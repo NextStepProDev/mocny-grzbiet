@@ -19,6 +19,10 @@ public final class UserDtos {
                                 boolean termsUpdated,
                                 boolean marketingConsent,
                                 boolean isAthlete, boolean trainingConsent,
+                                /** The coach's health statement; the plan opens only with it and trainingConsent. */
+                                boolean healthStatement,
+                                /** Optional consent to being recorded by the coach; never gates the plan. */
+                                boolean recordingConsent,
                                 String preferredLanguage, boolean hasPassword,
                                 boolean oauthLinked, @Nullable String avatarUrl, Instant createdAt) {}
 
@@ -37,6 +41,15 @@ public final class UserDtos {
     public record DeleteAccountRequest(@Nullable String password) {}
 
     public record UpdateMarketingRequest(boolean enabled) {}
+
+    /**
+     * The plan's entry screen: the art. 9 consent itself is the request, the health statement must be
+     * confirmed explicitly (the server refuses without it, and Jackson 3 already 400s a missing
+     * primitive), and the recording consent is optional: absent reads as not ticked.
+     */
+    public record TrainingConsentRequest(boolean healthStatement, @Nullable Boolean recordingConsent) {}
+
+    public record UpdateRecordingConsentRequest(boolean enabled) {}
 
     // Consents collected on the account side — mainly to complete Google accounts on the profile-completion screen
     // (privacy policy and terms mandatory, marketing optional). The mandatory checks are validated in the

@@ -57,8 +57,16 @@ public class UserController {
      * given (TrainingConsentInterceptor), so the endpoint that lifts the block cannot sit behind it.
      */
     @PostMapping("/me/training-consent")
-    public ResponseEntity<UserDtos.UserResponse> grantTrainingConsent(@CurrentUserId UUID userId) {
-        return ResponseEntity.ok(userService.grantTrainingConsent(userId));
+    public ResponseEntity<UserDtos.UserResponse> grantTrainingConsent(@CurrentUserId UUID userId,
+                                                                      @RequestBody UserDtos.TrainingConsentRequest request) {
+        return ResponseEntity.ok(userService.grantTrainingConsent(userId, request));
+    }
+
+    /** Optional consent to being recorded by the coach; withdrawable here at any time. */
+    @PutMapping("/me/recording-consent")
+    public ResponseEntity<UserDtos.UserResponse> updateRecordingConsent(@CurrentUserId UUID userId,
+                                                                        @RequestBody UserDtos.UpdateRecordingConsentRequest request) {
+        return ResponseEntity.ok(userService.updateRecordingConsent(userId, request));
     }
 
     @PostMapping("/me/logout-all")

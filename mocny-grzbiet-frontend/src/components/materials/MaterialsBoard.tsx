@@ -20,7 +20,11 @@ import type { AthleteMaterial, ExerciseVideo } from '../../types'
  * Same shape as GoalsBoard: `athleteId` present means the coach is looking and may write; null means
  * the client's own page, read-only apart from asking.
  */
-export function MaterialsBoard({ athleteId }: { athleteId: string | null }) {
+export function MaterialsBoard({ athleteId, recordingConsent }: {
+  athleteId: string | null
+  /** Coach view only: whether this client agreed to be recorded (terms §8 point 10). */
+  recordingConsent?: boolean
+}) {
   const { t } = useTranslation('calendar')
   const queryClient = useQueryClient()
   const isCoach = athleteId != null
@@ -72,6 +76,14 @@ export function MaterialsBoard({ athleteId }: { athleteId: string | null }) {
           </Button>
         )}
       </div>
+
+      {isCoach && recordingConsent !== undefined && (
+        <p className={`rounded-lg px-3 py-2 text-sm ${
+          recordingConsent ? 'bg-white/[0.04] text-surface-400' : 'bg-amber-500/10 text-amber-200'
+        }`}>
+          {t(recordingConsent ? 'library.recordingConsentYes' : 'library.recordingConsentNo')}
+        </p>
+      )}
 
       {actionError && (
         <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{actionError}</p>

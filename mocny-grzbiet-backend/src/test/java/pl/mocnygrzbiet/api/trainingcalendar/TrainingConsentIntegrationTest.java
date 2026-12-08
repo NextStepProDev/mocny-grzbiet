@@ -20,6 +20,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 class TrainingConsentIntegrationTest extends BaseIntegrationTest {
 
+    private static org.springframework.test.web.servlet.RequestBuilder consent(String token, boolean healthStatement,
+                                                                               boolean recordingConsent) {
+        return post("/api/user/me/training-consent")
+                .header("Authorization", "Bearer " + token)
+                .contentType(APPLICATION_JSON)
+                .content("""
+                    {"healthStatement":%s,"recordingConsent":%s}""".formatted(healthStatement, recordingConsent));
+    }
+
     private String flagClientWithoutConsent() {
         String token = userToken();
         User user = userRepository.findById(regularUserId()).orElseThrow();
@@ -54,7 +63,7 @@ class TrainingConsentIntegrationTest extends BaseIntegrationTest {
     void shouldLetTheClientInOnceConsentIsRecorded() throws Exception {
         String client = flagClientWithoutConsent();
 
-        mockMvc.perform(post("/api/user/me/training-consent").header("Authorization", "Bearer " + client))
+        mockMvc.perform(consent(client, true, false))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.trainingConsent").value(true));
 
@@ -99,11 +108,11 @@ class TrainingConsentIntegrationTest extends BaseIntegrationTest {
     void shouldKeepTheFirstTimestampWhenConsentIsGivenTwice() throws Exception {
         String client = flagClientWithoutConsent();
 
-        mockMvc.perform(post("/api/user/me/training-consent").header("Authorization", "Bearer " + client))
+        mockMvc.perform(consent(client, true, false))
                 .andExpect(status().isOk());
         var first = userRepository.findById(regularUserId()).orElseThrow().getTrainingConsentAt();
 
-        mockMvc.perform(post("/api/user/me/training-consent").header("Authorization", "Bearer " + client))
+        mockMvc.perform(consent(client, true, false))
                 .andExpect(status().isOk());
 
         assertEquals(first, userRepository.findById(regularUserId()).orElseThrow().getTrainingConsentAt(),
@@ -116,7 +125,7 @@ class TrainingConsentIntegrationTest extends BaseIntegrationTest {
         // on an account that has no health data.
         String plain = userToken();
 
-        mockMvc.perform(post("/api/user/me/training-consent").header("Authorization", "Bearer " + plain))
+        mockMvc.perform(consent(plain, true, false))
                 .andExpect(status().isNotFound());
     }
 
@@ -125,7 +134,7 @@ class TrainingConsentIntegrationTest extends BaseIntegrationTest {
         String admin = adminToken();
         String client = flagClientWithoutConsent();
         UUID clientId = regularUserId();
-        mockMvc.perform(post("/api/user/me/training-consent").header("Authorization", "Bearer " + client))
+        mockMvc.perform(consent(client, true, false))
                 .andExpect(status().isOk());
 
         mockMvc.perform(delete("/api/admin/users/" + clientId + "/athlete")
@@ -133,5 +142,144 @@ class TrainingConsentIntegrationTest extends BaseIntegrationTest {
 
         assertFalse(userRepository.findById(clientId).orElseThrow().hasTrainingConsent(),
                 "ending the arrangement ends the consent that belonged to it");
+    }
+
+    @Test
+    void shouldTreatAMissingRecordingConsentAsNotTicked() throws Exception {
+        // The consent is optional, so a client that leaves the field out is not an error.
+        String client = flagClientWithoutConsent();
+
+        mockMvc.perform(post("/api/user/me/training-consent")
+                        .header("Authorization", "Bearer " + client)
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                            {"healthStatement":true}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recordingConsent").value(false));
+    }
+
+    @Test
+    void shouldRefuseConsentWithoutTheHealthStatement() throws Exception {
+        // The statement is the client's own declaration (terms §8 point 5): never recorded for them.
+        String client = flagClientWithoutConsent();
+
+        mockMvc.perform(consent(client, false, false)).andExpect(status().isBadRequest());
+
+        User user = userRepository.findById(regularUserId()).orElseThrow();
+        assertFalse(user.hasTrainingConsent(), "a refused request records nothing");
+        assertFalse(user.hasHealthStatement());
+    }
+
+    @Test
+    void shouldKeepThePlanClosedForAClientWithConsentButNoHealthStatement() throws Exception {
+        String client = flagClientWithoutConsent();
+        User user = userRepository.findById(regularUserId()).orElseThrow();
+        user.grantTrainingConsent();
+        userRepository.save(user);
+
+        mockMvc.perform(get("/api/user/my-training/goals").header("Authorization", "Bearer " + client))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(consent(client, true, false))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.healthStatement").value(true));
+        mockMvc.perform(get("/api/user/my-training/goals").header("Authorization", "Bearer " + client))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldOpenThePlanWithoutTheRecordingConsent() throws Exception {
+        // Consent to being recorded must stay voluntary: the plan never waits for it.
+        String client = flagClientWithoutConsent();
+
+        mockMvc.perform(consent(client, true, false))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recordingConsent").value(false));
+        mockMvc.perform(get("/api/user/my-training/goals").header("Authorization", "Bearer " + client))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldRecordTheOptionalRecordingConsentFromTheEntryScreen() throws Exception {
+        String client = flagClientWithoutConsent();
+
+        mockMvc.perform(consent(client, true, true))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recordingConsent").value(true));
+
+        assertNotNull(userRepository.findById(regularUserId()).orElseThrow().getRecordingConsentAt());
+    }
+
+    @Test
+    void shouldLetTheClientWithdrawAndRegrantTheRecordingConsent() throws Exception {
+        String client = flagClientWithoutConsent();
+        mockMvc.perform(consent(client, true, true)).andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/user/me/recording-consent")
+                        .header("Authorization", "Bearer " + client)
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                            {"enabled":false}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recordingConsent").value(false));
+        assertNull(userRepository.findById(regularUserId()).orElseThrow().getRecordingConsentAt(),
+                "withdrawal clears the consent, it does not just hide it");
+
+        mockMvc.perform(put("/api/user/me/recording-consent")
+                        .header("Authorization", "Bearer " + client)
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                            {"enabled":true}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recordingConsent").value(true));
+    }
+
+    @Test
+    void shouldNotWithdrawTheRecordingConsentWhenTheEntryScreenIsSentAgainUnticked() throws Exception {
+        String client = flagClientWithoutConsent();
+        mockMvc.perform(consent(client, true, true)).andExpect(status().isOk());
+
+        mockMvc.perform(consent(client, true, false)).andExpect(status().isOk());
+
+        assertTrue(userRepository.findById(regularUserId()).orElseThrow().hasRecordingConsent(),
+                "only the settings toggle withdraws it");
+    }
+
+    @Test
+    void shouldRefuseTheRecordingConsentFromSomebodyWithoutTheClientFlag() throws Exception {
+        String plain = userToken();
+
+        mockMvc.perform(put("/api/user/me/recording-consent")
+                        .header("Authorization", "Bearer " + plain)
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                            {"enabled":true}"""))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldDropTheHealthStatementAndRecordingConsentWhenTheClientFlagIsCleared() throws Exception {
+        String admin = adminToken();
+        String client = flagClientWithoutConsent();
+        UUID clientId = regularUserId();
+        mockMvc.perform(consent(client, true, true)).andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/admin/users/" + clientId + "/athlete")
+                .header("Authorization", "Bearer " + admin)).andExpect(status().isOk());
+
+        User user = userRepository.findById(clientId).orElseThrow();
+        assertFalse(user.hasHealthStatement(), "a new arrangement asks for the statement again");
+        assertFalse(user.hasRecordingConsent(), "recordings belonged to the arrangement that ended");
+    }
+
+    @Test
+    void shouldShowTheCoachWhetherTheClientAgreedToBeRecorded() throws Exception {
+        String admin = adminToken();
+        String client = flagClientWithoutConsent();
+        mockMvc.perform(consent(client, true, true)).andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/admin/athletes").header("Authorization", "Bearer " + admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == '%s')].recordingConsent".formatted(regularUserId())).value(true));
     }
 }

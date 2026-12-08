@@ -40,6 +40,7 @@ class AdminNoteLeakIntegrationTest extends BaseIntegrationTest {
         User user = userRepository.findByEmail("marek@mocnygrzbiet.test").orElseThrow();
         user.setAthlete(true);
         user.grantTrainingConsent();
+        user.confirmHealthStatement();
         userRepository.saveAndFlush(user);
         return token;
     }

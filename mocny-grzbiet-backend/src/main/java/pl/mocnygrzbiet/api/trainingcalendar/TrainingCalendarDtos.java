@@ -38,7 +38,9 @@ public final class TrainingCalendarDtos {
             String lastName,
             String email,
             @Nullable String avatarUrl,
-            long unreadCount
+            long unreadCount,
+            /** The coach records this client only with it (terms §8 point 10). */
+            boolean recordingConsent
     ) {}
 
     /**

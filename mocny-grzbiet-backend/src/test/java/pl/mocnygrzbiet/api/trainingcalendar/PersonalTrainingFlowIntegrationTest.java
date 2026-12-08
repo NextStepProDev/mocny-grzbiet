@@ -25,6 +25,7 @@ class PersonalTrainingFlowIntegrationTest extends BaseIntegrationTest {
         user.setAthlete(true);
         // The client side of the calendar sits behind the GDPR art. 9 consent gate (users.training_consent_at)
         user.grantTrainingConsent();
+        user.confirmHealthStatement();
         userRepository.save(user);
         return token;
     }
@@ -746,7 +747,7 @@ class PersonalTrainingFlowIntegrationTest extends BaseIntegrationTest {
         // Re-flagging restores the rows but not the consent — clearing the flag ended the
         // arrangement the client agreed to, so the calendar asks again before opening (users.training_consent_at).
         mockMvc.perform(post("/api/user/me/training-consent")
-                .header("Authorization", "Bearer " + client)).andExpect(status().isOk());
+                .header("Authorization", "Bearer " + client).contentType(APPLICATION_JSON).content("{\"healthStatement\":true}")).andExpect(status().isOk());
         mockMvc.perform(get("/api/user/my-training/calendar?from=" + YESTERDAY + "&to=" + TOMORROW)
                         .header("Authorization", "Bearer " + client))
                 .andExpect(status().isOk())

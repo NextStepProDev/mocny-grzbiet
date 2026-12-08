@@ -31,6 +31,7 @@ class AthleteMaterialIntegrationTest extends BaseIntegrationTest {
         User user = userRepository.findByEmail(email).orElseThrow();
         user.setAthlete(true);
         user.grantTrainingConsent();
+        user.confirmHealthStatement();
         userRepository.save(user);
         return token;
     }
