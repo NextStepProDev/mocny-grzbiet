@@ -91,6 +91,18 @@ public class User {
     @Nullable
     private Instant trainingConsentAt;
 
+    // The coach's health statement (terms §8 point 5), made on the same screen as the art. 9
+    // consent. Not a consent: the plan stays closed until it is made. Cleared with the athlete flag.
+    @Column(name = "health_statement_at")
+    @Nullable
+    private Instant healthStatementAt;
+
+    // Optional consent to being recorded by the coach (terms §8 point 10). Voluntary, so it never
+    // gates the plan, and withdrawable at any time. Cleared with the athlete flag.
+    @Column(name = "recording_consent_at")
+    @Nullable
+    private Instant recordingConsentAt;
+
     private static final int MAX_FAILED_LOGIN_ATTEMPTS = 5;
     private static final int LOCKOUT_MINUTES = 15;
 
@@ -333,6 +345,47 @@ public class User {
         // be a fresh decision, not one carried over from an arrangement that already ended.
         if (!athlete) {
             this.trainingConsentAt = null;
+            this.healthStatementAt = null;
+            this.recordingConsentAt = null;
+        }
+    }
+
+    @Nullable
+    public Instant getHealthStatementAt() {
+        return healthStatementAt;
+    }
+
+    public boolean hasHealthStatement() {
+        return healthStatementAt != null;
+    }
+
+    /** Idempotent: re-confirming keeps the original timestamp. */
+    public void confirmHealthStatement() {
+        if (healthStatementAt == null) {
+            healthStatementAt = Instant.now();
+        }
+    }
+
+    /** Both conditions the client's own calendar waits for (TrainingConsentInterceptor). */
+    public boolean canOpenTrainingPlan() {
+        return hasTrainingConsent() && hasHealthStatement();
+    }
+
+    @Nullable
+    public Instant getRecordingConsentAt() {
+        return recordingConsentAt;
+    }
+
+    public boolean hasRecordingConsent() {
+        return recordingConsentAt != null;
+    }
+
+    /** Granting keeps the first timestamp; withdrawing clears it (GDPR art. 7(3)). */
+    public void setRecordingConsent(boolean granted) {
+        if (!granted) {
+            recordingConsentAt = null;
+        } else if (recordingConsentAt == null) {
+            recordingConsentAt = Instant.now();
         }
     }
 

@@ -19,6 +19,7 @@
 | V9 | `users.terms_version`: którą wersję regulaminu ktoś zaakceptował (zmiana treści = nowa wersja w `TermsOfService` → ponowna akceptacja); dotychczasowe akceptacje oznaczone `2026-11-08` |
 | V10 | `users.session_version`: numer, który niesie każdy access token (claim `sv`); „wyloguj wszędzie”, zmiana i reset hasła, wylogowanie przez trenera i wykryty replay refresh tokena podbijają go (`SessionRevoker`), więc stare tokeny padają od razu, a nie po 15 minutach. Token bez claimu liczy się jako 0 |
 | V11 | `athlete_goals.achievement_recorded_at`: kiedy trener ZAPISAŁ osiągnięcie (data osiągnięcia bywa cofnięta). Od tego liczy się tydzień zielonej karty u podopiecznego — liczony od `achieved_at` cel zaliczony 10 dni po fakcie nie świecił wcale. CHECK: obie kolumny ustawione albo obie NULL |
+| V12 | `users.health_statement_at` (oświadczenie o braku przeciwwskazań z regulaminu Kacpra, §8 pkt 5 — bez niego plan zamknięty) i `users.recording_consent_at` (dobrowolna zgoda na zdjęcia i nagrania, §8 pkt 10). Obie zeruje zdjęcie flagi podopiecznego |
 
 ## Jak powstała V1 (26.10.2026)
 

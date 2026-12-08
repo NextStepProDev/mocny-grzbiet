@@ -51,6 +51,7 @@ class AdminUserDataExportIntegrationTest extends BaseIntegrationTest {
         User user = userRepository.findByEmail(email).orElseThrow();
         user.setAthlete(true);
         user.grantTrainingConsent();
+        user.confirmHealthStatement();
         userRepository.saveAndFlush(user);
         return token;
     }
@@ -148,6 +149,8 @@ class AdminUserDataExportIntegrationTest extends BaseIntegrationTest {
         JsonNode data = JSON.readTree(raw);
         assertEquals("marek@mocnygrzbiet.test", data.at("/profil/email").asString());
         assertFalse(data.at("/zgody/zgoda_na_dane_zdrowotne").isNull());
+        assertFalse(data.at("/zgody/oswiadczenie_o_zdrowiu").isNull(), "the health statement is part of the export");
+        assertTrue(data.at("/zgody").has("zgoda_na_nagrania"));
         // Acceptance of the terms is part of what the person agreed to — it leaves with their data.
         assertTrue(data.at("/zgody").has("regulamin_zaakceptowany"));
 

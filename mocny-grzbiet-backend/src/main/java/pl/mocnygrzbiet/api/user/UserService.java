@@ -300,15 +300,41 @@ public class UserService {
      * Only a coaching client can grant it: without the flag there is no calendar to consent to, and
      * storing a consent for one would leave a health-data declaration on an account that has none.
      */
-    public UserDtos.UserResponse grantTrainingConsent(UUID userId) {
+    public UserDtos.UserResponse grantTrainingConsent(UUID userId, UserDtos.TrainingConsentRequest request) {
+        User user = requireAthlete(userId);
+        // The statement is the client's own declaration: never recorded on their behalf.
+        if (!request.healthStatement()) {
+            throw new IllegalArgumentException(msg.get("mytraining.health.statement.required"));
+        }
+        user.grantTrainingConsent();
+        user.confirmHealthStatement();
+        // Only a tick grants it here; an untouched box must not withdraw a consent given earlier.
+        if (Boolean.TRUE.equals(request.recordingConsent())) {
+            user.setRecordingConsent(true);
+        }
+        userRepository.save(user);
+        return toResponse(user);
+    }
+
+    /**
+     * Optional consent to the coach recording the client (terms §8 point 10). Granting keeps the first
+     * timestamp; withdrawing clears it, and from then on the coach must remove the recordings
+     * (privacy policy). Only a coaching client has recordings to consent to.
+     */
+    public UserDtos.UserResponse updateRecordingConsent(UUID userId, UserDtos.UpdateRecordingConsentRequest request) {
+        User user = requireAthlete(userId);
+        user.setRecordingConsent(request.enabled());
+        userRepository.save(user);
+        return toResponse(user);
+    }
+
+    private User requireAthlete(UUID userId) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new NotFoundException(msg.get("error.user.not.found")));
         if (!user.isAthlete()) {
             throw new NotFoundException(msg.get("athlete.not.found"));
         }
-        user.grantTrainingConsent();
-        userRepository.save(user);
-        return toResponse(user);
+        return user;
     }
 
     private UserDtos.UserResponse toResponse(User user) {
@@ -324,6 +350,7 @@ public class UserService {
             user.hasPrivacyAccepted(), termsSettled(user), user.hasAcceptedEarlierTerms() && !user.isAdmin(),
             user.hasMarketingConsent(),
             user.isAthlete(), user.hasTrainingConsent(),
+            user.hasHealthStatement(), user.hasRecordingConsent(),
             user.getPreferredLanguage(), user.getPasswordHash() != null,
             user.getOauthProvider() != null, avatarUrl, user.getCreatedAt()
         );

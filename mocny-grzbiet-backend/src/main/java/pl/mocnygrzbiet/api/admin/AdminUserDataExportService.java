@@ -74,7 +74,9 @@ public class AdminUserDataExportService {
         SELECT privacy_accepted_at AS polityka_prywatnosci_zaakceptowana,
                terms_accepted_at AS regulamin_zaakceptowany, terms_version AS wersja_regulaminu,
                marketing_consent_at AS zgoda_marketingowa,
-               training_consent_at AS zgoda_na_dane_zdrowotne
+               training_consent_at AS zgoda_na_dane_zdrowotne,
+               health_statement_at AS oswiadczenie_o_zdrowiu,
+               recording_consent_at AS zgoda_na_nagrania
         FROM users WHERE id = ?
         """;
 

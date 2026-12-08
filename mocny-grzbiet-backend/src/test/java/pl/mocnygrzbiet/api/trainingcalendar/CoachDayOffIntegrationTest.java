@@ -23,6 +23,7 @@ class CoachDayOffIntegrationTest extends BaseIntegrationTest {
         User user = userRepository.findByEmail("client@mocnygrzbiet.test").orElseThrow();
         user.setAthlete(true);
         user.grantTrainingConsent();
+        user.confirmHealthStatement();
         userRepository.save(user);
         return token;
     }

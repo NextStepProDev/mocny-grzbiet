@@ -43,6 +43,7 @@ class AdminNoteCopyIsolationIntegrationTest extends BaseIntegrationTest {
         User user = userRepository.findByEmail(email).orElseThrow();
         user.setAthlete(true);
         user.grantTrainingConsent();
+        user.confirmHealthStatement();
         userRepository.saveAndFlush(user);
         return user.getId();
     }

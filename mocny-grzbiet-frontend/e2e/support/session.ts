@@ -32,6 +32,8 @@ export const ADMIN = {
   superAdmin: true,
   isAthlete: false,
   trainingConsent: false,
+  healthStatement: false,
+  recordingConsent: false,
 }
 
 export const ATHLETE = {
@@ -45,6 +47,8 @@ export const ATHLETE = {
   superAdmin: false,
   isAthlete: true,
   trainingConsent: true,
+  healthStatement: true,
+  recordingConsent: true,
 }
 
 export const USERS = Array.from({ length: 6 }, (_, i) => ({

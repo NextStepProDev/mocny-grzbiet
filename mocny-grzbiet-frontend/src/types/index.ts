@@ -21,6 +21,10 @@ export interface User {
    * /api/user/my-training answers 409 without it.
    */
   trainingConsent: boolean
+  /** The coach's health statement (terms §8 point 5); the plan opens only with it and trainingConsent. */
+  healthStatement: boolean
+  /** Optional consent to being recorded by the coach (terms §8 point 10); never gates the plan. */
+  recordingConsent: boolean
   preferredLanguage: string
   hasPassword: boolean
   avatarUrl: string | null
@@ -84,6 +88,8 @@ export interface AthleteSummary {
   email: string
   avatarUrl: string | null
   unreadCount: number
+  /** The coach records this client only with it. */
+  recordingConsent: boolean
 }
 
 /** Computed server-side, never stored — the frontend only colours it. */

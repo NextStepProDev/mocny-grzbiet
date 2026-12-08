@@ -92,7 +92,7 @@ class AthleteFlagIntegrationTest extends BaseIntegrationTest {
         mockMvc.perform(post("/api/admin/users/" + clientId + "/athlete")
                 .header("Authorization", "Bearer " + admin)).andExpect(status().isOk());
         mockMvc.perform(post("/api/user/me/training-consent")
-                .header("Authorization", "Bearer " + client)).andExpect(status().isOk());
+                .header("Authorization", "Bearer " + client).contentType(APPLICATION_JSON).content("{\"healthStatement\":true}")).andExpect(status().isOk());
 
         // Given: a client with a filled calendar
         String training = JsonPath.read(mockMvc.perform(
@@ -132,7 +132,7 @@ class AthleteFlagIntegrationTest extends BaseIntegrationTest {
         mockMvc.perform(get("/api/user/my-training/goals").header("Authorization", "Bearer " + client))
                 .andExpect(status().isConflict());
         mockMvc.perform(post("/api/user/me/training-consent")
-                .header("Authorization", "Bearer " + client)).andExpect(status().isOk());
+                .header("Authorization", "Bearer " + client).contentType(APPLICATION_JSON).content("{\"healthStatement\":true}")).andExpect(status().isOk());
 
         // Then: every piece is back, exactly as it was
         mockMvc.perform(get("/api/admin/personal-trainings?athleteId=" + clientId

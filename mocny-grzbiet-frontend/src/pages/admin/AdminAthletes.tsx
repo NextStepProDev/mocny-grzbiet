@@ -68,7 +68,7 @@ export function AdminAthletes({ openAthlete, onOpen }: {
         </div>
         <div className="space-y-6">
           <GoalsBoard athleteId={openAthlete.id} />
-          <MaterialsBoard athleteId={openAthlete.id} />
+          <MaterialsBoard athleteId={openAthlete.id} recordingConsent={openAthlete.recordingConsent} />
           <TrainingCalendar adapter={adapter} />
           <TrainingStatsPanel athleteId={openAthlete.id} />
         </div>

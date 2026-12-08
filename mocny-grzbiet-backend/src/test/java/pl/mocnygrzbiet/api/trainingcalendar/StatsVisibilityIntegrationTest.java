@@ -21,6 +21,7 @@ class StatsVisibilityIntegrationTest extends BaseIntegrationTest {
         user.setAthlete(true);
         // The client side of the calendar sits behind the GDPR art. 9 consent gate (users.training_consent_at)
         user.grantTrainingConsent();
+        user.confirmHealthStatement();
         userRepository.save(user);
         return token;
     }

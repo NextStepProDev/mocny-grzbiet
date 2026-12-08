@@ -42,7 +42,7 @@ export function MyTrainingCalendarPage() {
 
       {/* Consent first: nothing below may fetch before it (the API 409s), and clients who predate
           the consent screen pass through it once, here. */}
-      {!user.trainingConsent ? (
+      {!user.trainingConsent || !user.healthStatement ? (
         <TrainingConsentGate onAccepted={refreshUser} />
       ) : (
         <>

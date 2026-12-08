@@ -296,8 +296,16 @@ export const authApi = {
       body: JSON.stringify({ acceptedPrivacy, acceptedTerms, acceptedMarketing }),
     }),
   /** One-time explicit consent to training-data processing; /my-training 409s without it. */
-  grantTrainingConsent: () =>
-    fetchApi<User>('/user/me/training-consent', { method: 'POST' }),
+  grantTrainingConsent: (healthStatement: boolean, recordingConsent: boolean) =>
+    fetchApi<User>('/user/me/training-consent', {
+      method: 'POST',
+      body: JSON.stringify({ healthStatement, recordingConsent }),
+    }),
+  updateRecordingConsent: (enabled: boolean) =>
+    fetchApi<User>('/user/me/recording-consent', {
+      method: 'PUT',
+      body: JSON.stringify({ enabled }),
+    }),
   updateLanguage: (language: string) =>
     fetchApi<void>('/user/me/language', {
       method: 'PUT',

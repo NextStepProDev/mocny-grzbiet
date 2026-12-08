@@ -20,7 +20,8 @@ function member(over: Partial<User> = {}): User {
   return {
     id: 'u1', email: 'ala@test.pl', firstName: 'Ala', lastName: 'Nowak', phone: '600700800',
     role: 'USER', isAdmin: false, superAdmin: false, privacyAccepted: true, termsAccepted: true,
-    marketingConsent: false, isAthlete: true, trainingConsent: true, preferredLanguage: 'pl',
+    marketingConsent: false, isAthlete: true, trainingConsent: true, healthStatement: true,
+    recordingConsent: false, preferredLanguage: 'pl',
     hasPassword: true, avatarUrl: null, createdAt: '2026-01-01T10:00:00Z',
     ...over,
   }
