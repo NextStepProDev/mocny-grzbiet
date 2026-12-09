@@ -97,9 +97,12 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          # The server's host key (SHA256, `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the
+          # The server's host key (SHA256, `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub` on the
           # box). Without it the action trusts whichever machine answers at DEPLOY_HOST, and hands it
           # the compose file and an SSH session that runs sudo. Empty secret = no check, as before.
+          # ECDSA, not ed25519: the action's Go SSH client asks for ECDSA host keys first, so a stock
+          # Ubuntu box shows it that key, and the ed25519 fingerprint failed the first deploy with
+          # "host key fingerprint mismatch" (2026-12-09).
           fingerprint: ${{ secrets.DEPLOY_HOST_FINGERPRINT }}
           envs: COMPOSE_B64,NGINX_B64,SWAP_B64,BACKUP_B64,LOGROTATE_B64,FW_B64,FWUNIT_B64,FWSETUP_B64
           script: |
