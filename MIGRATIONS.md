@@ -47,10 +47,8 @@ Starych plików migracji nie ma w repo — są w Fire
 
 ## Zasady
 
-- **Do pierwszego wdrożenia na produkcję `V1` wolno poprawiać** — nigdzie poza lokalnymi bazami
-  jeszcze nie działa (profil `dev` i tak odtwarza bazę przy każdym starcie). Po poprawce V1 —
-  reset lokalnej bazy: `docker compose -f docker-compose.dev.yml down -v`.
-- **Od pierwszego wdrożenia migracje są niezmienne.** Zmiana choćby komentarza zmienia checksum i
+- **Pierwsze wdrożenie: 09.12.2026 (V1–V12).** Do tego dnia wolno było poprawiać `V1`; ten wyjątek wygasł.
+- **Migracje są niezmienne.** Zmiana choćby komentarza zmienia checksum i
   Flyway odmawia startu na produkcji. Każda zmiana schematu to nowy plik `V{n}__opis.sql`.
 - Komentarze w nowych migracjach po angielsku.
 - Nowa tabela z kluczem obcym do `users` → wpis do eksportu RODO albo do wykluczeń

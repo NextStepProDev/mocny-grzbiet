@@ -110,7 +110,7 @@ Jeśli zmiana dotyka któregoś punktu — otwórz wskazany plik **przed** pisan
 - Wersja Node'a dla frontu żyje **tylko** w `mocny-grzbiet-frontend/.nvmrc`. Obraz nie zawiera już Node'a — nie dokładać drugiego miejsca.
 
 **Proces**
-- **Migracje SQL są niezmienne** — nawet poprawka komentarza w zaaplikowanym pliku zmienia checksum Flyway i wywala deploy. Wyjątek jeden i tylko teraz: `V1` nie była jeszcze nigdzie wdrożona, więc **do pierwszego deployu na produkcję** wolno ją poprawiać (każda poprawka = reset lokalnej bazy). Od pierwszego deployu — nowa migracja.
+- **Migracje SQL są niezmienne** — nawet poprawka komentarza w zaaplikowanym pliku zmienia checksum Flyway i wywala deploy. Wyjątek dla `V1` (poprawki do pierwszego deployu) **wygasł 09.12.2026** — V1–V12 są na produkcji. Każda zmiana schematu to nowa migracja.
 - Nowy pakiet w backendzie = własny `package-info.java` z `@NullMarked`. Adnotacja **nie schodzi do podpakietów** (mówi to javadoc JSpecify), więc bez tego pliku każde `@Nullable` w pakiecie niesie pół umowy: sąsiedzi mają nullowość *nieokreśloną*, a nie „niepustą". Pilnuje `NullMarkedPackagesTest` — druga asercja łapie literówkę w nazwie pakietu, którą `compileJava` przepuszcza bez słowa. Uwaga na skutek uboczny: repozytorium w oznaczonym pakiecie dostaje `MethodInvocationValidator`, więc `null` w argumencie rzuca `IllegalArgumentException` zamiast zwrócić pustkę.
 - Produkt po polsku, kod (komentarze, logi, commity, PR) po angielsku.
 - **`toLowerCase`/`toUpperCase` zawsze z `Locale.ROOT`** — przy tureckim locale JVM `"ADMIN"` daje kropkowe `ı` i porównanie adresu, rozszerzenia albo typu pliku po cichu mówi „nie”. Pilnuje `CaseLocaleArchTest`.
@@ -132,7 +132,7 @@ powielać ich tutaj, Dependabot rusza je co tydzień.
 - **Frontend:** React 19 · TypeScript 6 · Vite 8 · Tailwind 4 · TanStack Query 5 · React Router 7 ·
   i18next (tylko PL) · date-fns · lucide-react · Vitest 5 + Playwright (E2E). Node z `.nvmrc` (26).
 - **Infrastruktura:** Docker Compose + nginx (w obrazie frontu), obrazy z GHCR, kopie `rclone` (crypt)
-  na Google Drive, monitor kopii healthchecks.io. Serwer — do ustalenia (patrz „Fork z Fire Academy”).
+  na Google Drive, monitor kopii healthchecks.io. Serwer: Oracle Cloud Ampere A1 (1 OCPU, 6 GB RAM, 50 GB), Frankfurt, konto Kacpra — od 09.12.2026.
 
 ### Struktura repozytorium
 ```
@@ -148,7 +148,7 @@ CLAUDE.md · API.md · MIGRATIONS.md · DECISIONS-SECURITY.md · DECISIONS-TRAIN
 
 ## Baza danych — Flyway
 
-**Obecny stan: V12 (V1 schemat startowy, V2 zaproszenia, V3 materiały, V4 serie treningów, V5 dni wolne trenera, V6 blokada konta, V7 kolejka maili o zmianach w planie, V8 treningi wspólne, V9 wersja regulaminu, V10 wersja sesji, V11 moment zapisu osiągnięcia celu, V12 oświadczenie o zdrowiu i zgoda na nagrania; jeszcze nigdzie niewdrożone). Kolejna migracja: V13.**
+**Obecny stan: V12 (V1 schemat startowy, V2 zaproszenia, V3 materiały, V4 serie treningów, V5 dni wolne trenera, V6 blokada konta, V7 kolejka maili o zmianach w planie, V8 treningi wspólne, V9 wersja regulaminu, V10 wersja sesji, V11 moment zapisu osiągnięcia celu, V12 oświadczenie o zdrowiu i zgoda na nagrania; na produkcji od 09.12.2026). Kolejna migracja: V13.**
 
 `V1__initial_schema.sql` to sklejka V1–V42 z Fire Academy bez tabel wyciętych funkcji — jak powstała
 i jak sprawdzono, że jest identyczna → [`MIGRATIONS.md`](MIGRATIONS.md).
@@ -346,8 +346,8 @@ Decyzja Mateusza: wyciąć od razu, a stały grafik Kacpra zaprojektować od now
 - `V1` zamiast 42 migracji; notatki trenera tylko przy treningu; cele bez rodzaju (bez celów wagowych).
 - Smoke test w Deploy czyta domenę ze zmiennej `SITE_URL`, nie z literału.
 
-### Przed pierwszym wdrożeniem (otwarte)
-1. Domena kupiona (`mocnygrzbiet.pl`); DNS przepinamy na Cloudflare razem z serwerem (polityka prywatności już go wymienia).
+### Pierwsze wdrożenie (09.12.2026, wersja 0.32.0)
+1. Domena kupiona (`mocnygrzbiet.pl`); DNS w Cloudflare (A `@` + CNAME `www`, oba przez proxy).
 2. Dane administratora i kontakt — wpisane (08.11.2026).
 3. Treść wizytówki: tekst, zdjęcia, logo, ikony i kontakt są. Brakuje skanów certyfikatów (Kacper przyśle).
 4. Regulamin (brief klienta, pkt 6): mechanika gotowa (checkbox przy rejestracji i na `/uzupelnij-profil`,
@@ -358,17 +358,18 @@ Decyzja Mateusza: wyciąć od razu, a stały grafik Kacpra zaprojektować od now
    płatności i odwołania 24 h (SMS/telefon, nie przez aplikację), higiena, sprzęt, niepełnoletni, zdjęcia. **Słów nie
    zmieniamy ani nie dopisujemy** — to jego tekst i jego odpowiedzialność; poprawiamy tylko ortografię,
    interpunkcję i wielkie litery (Mateusz, 03.12.2026).
-5. Serwer: nowa maszyna albo istniejąca. Na istniejącej: osobny katalog `/opt/mocny-grzbiet`, a skoro
-   kontener frontu wystawia porty 80/443, dwa projekty na jednej maszynie wymagają wspólnego reverse
-   proxy przed nimi. Rozmiar maszyny decyduje o `mem_limit` (dziś 384m backend jak w Fire — patrz
-   INFRA.md, pomiar soak).
-6. GitHub: repo `NextStepProDev/mocny-grzbiet` jest (publiczne, tylko squash, Dependabot alerts
-   i security updates, secret scanning, sekret `JWT_SECRET` dla CI). Brakuje: `DEPLOY_HOST`,
-   `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, zmiennej `SITE_URL`.
-7. Kopie: `rclone config` z remote'em `mg-crypt` (crypt na własnym folderze Drive),
+5. Serwer: osobna maszyna Oracle A1 (Ubuntu 24.04, Docker z repo Dockera), katalog `/opt/mocny-grzbiet`,
+   użytkownik `ubuntu` (sudo bez hasła — potrzebne deployowi). Porty 80/443 w Security List VCN, zapora
+   originu wpuszcza na nie tylko Cloudflare. `mem_limit` zostaje 384m jak w Fire; przy 6 GB RAM jest
+   miejsce na ≥ 512m (INFRA.md, pomiar soak) — osobna decyzja.
+6. GitHub: sekrety `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (osobny klucz tylko do deployu),
+   `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` (odcisk klucza **ECDSA**) i zmienna `SITE_URL` — ustawione.
+7. **Otwarte:** kopie — `rclone config` z remote'em `mg-crypt` (crypt na własnym folderze Drive),
    `/etc/mocny-grzbiet-backup.env` z `HEALTHCHECK_URL`, wpis w crontab (instrukcja na końcu skryptu).
-8. SMTP: Gmail `mocny.grzbiet@gmail.com` jako nadawca (`MAIL_*` w `.env`, hasło aplikacji po 2FA);
-   `ADMIN_EMAIL=mocny.grzbiet@gmail.com`.
+8. SMTP: **tymczasowo** nadawcą jest prywatny Gmail Kacpra (`MAIL_USERNAME` + hasło aplikacji w `.env`
+   na serwerze); docelowo `mocny.grzbiet@gmail.com` — zmiana dwóch linii w `.env` i
+   `up -d --force-recreate backend`. `ADMIN_EMAIL=mocny.grzbiet@gmail.com`.
+9. **Otwarte:** HSTS w Cloudflare — dopiero gdy strona działa po HTTPS.
 
 ### Poprawki z Fire w przyszłości
 Historia jest rozłączna, więc nic nie przyjdzie samo. Po audycie albo incydencie w Fire sprawdzić

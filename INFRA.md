@@ -7,8 +7,8 @@
 
 ### Serwer produkcyjny
 > Liczby i pomiary w tej sekcji (limity pamięci, soak, czasy startu) pochodzą z produkcji **Fire
-> Academy** — małej maszyny, na której ten kod dotąd działał. Serwer Mocnego Grzbietu nie jest jeszcze
-> wybrany; po wyborze przeliczyć `mem_limit` i heap.
+> Academy** — małej maszyny, na której ten kod dotąd działał. Serwer Mocnego Grzbietu (od 09.12.2026) to
+> Oracle Ampere A1 z 6 GB RAM — `mem_limit` i heap zostały jak w Fire; podniesienie to osobna decyzja.
 
 - **Architektura: arm64 (Oracle Ampere A1).** Obrazy budują się wyłącznie jako `linux/arm64` na natywnym runnerze `ubuntu-24.04-arm` (darmowy dla publicznego repo). Na maszynie amd64 (np. Oracle E2.1.Micro) nie wystartują — wtedy w `ci-*.yml` zmienić `platforms` i `runs-on` z powrotem.
 - **Swap 2 GB — krytyczny przy ograniczonej pamięci (bez tego OOM).** Uruchamia go `deploy.yml` przy każdym Deployu (`sudo -n bash setup-swap.sh`; brak sudo bez hasła = ostrzeżenie, deploy idzie dalej). Ręcznie: `sudo bash setup-swap.sh`. Skrypt w `mocny-grzbiet-hub/`, idempotentny: 2 GB `/swapfile`, swappiness 10, utrwalone w fstab + sysctl)
@@ -137,7 +137,7 @@ pomijany, więc skrypt działa i bez niego.
 
 ### Zmienne środowiskowe (`.env`)
 `POSTGRES_DB/USER/PASSWORD`, `MAIL_HOST/PORT/USERNAME/PASSWORD`, `JWT_SECRET`, `GHCR_OWNER`, `VERSION`, `ADMIN_EMAIL`, `CORS_ORIGINS`, `APP_BASE_URL`, `SITE_URL`
-GitHub: sekrety `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` (Deploy; odcisk klucza serwera z `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` na maszynie — bez niego akcja ufa każdemu, kto odpowie pod adresem) i `JWT_SECRET` (testy w CI); zmienna repozytorium `SITE_URL` (smoke test po wdrożeniu).
+GitHub: sekrety `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` (Deploy; odcisk klucza serwera z `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub` na maszynie — bez niego akcja ufa każdemu, kto odpowie pod adresem. **ECDSA, nie ed25519**: klient SSH akcji (Go) prosi najpierw o klucz ECDSA i to jego odcisk porównuje; odcisk ed25519 wywalił pierwszy deploy z `host key fingerprint mismatch`, 09.12.2026) i `JWT_SECRET` (testy w CI); zmienna repozytorium `SITE_URL` (smoke test po wdrożeniu).
 Opcjonalne: `ADMIN_HIDDEN_EMAILS` (CSV — konta techniczne/deweloperskie z adminem do testów, **ukryte na liście użytkowników** w panelu, filtr w SQL `AdminEmailConfig.isHiddenEmail`); profil `oauth2`: `OAUTH2_GOOGLE_CLIENT_ID/SECRET`
 
 ---

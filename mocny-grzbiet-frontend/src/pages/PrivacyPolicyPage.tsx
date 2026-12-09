@@ -5,7 +5,7 @@ import { GOOGLE_LOGIN_ENABLED } from '../config/features'
 import { BUSINESS, CONTACT_EMAIL, CONTACT_PHONE } from '../config/site'
 import { PageHeader } from '../components/ui/PageHeader'
 
-const LAST_UPDATED = '8 grudnia 2026'
+const LAST_UPDATED = '9 grudnia 2026'
 
 /**
  * Google sign-in appears here only while {@link GOOGLE_LOGIN_ENABLED} is on. The client chose e-mail and
@@ -288,6 +288,10 @@ export function PrivacyPolicyPage() {
               trener widzi Twoje wykonania, oceny wysiłku, komentarze i odhaczone zadania kaloryczne, bo bez
               tego nie da się prowadzić treningu. Inni podopieczni nie widzą tych danych w żadnym zakresie.
             </p>
+            <p className="text-surface-400 text-sm leading-relaxed mt-3">
+              Techniczny dostęp do bazy danych ma też osoba obsługująca serwis (punkt 7). Korzysta z niego
+              wyłącznie wtedy, gdy wymaga tego utrzymanie lub naprawa systemu.
+            </p>
           </SubSection>
 
           <SubSection title="Zgoda i jej wycofanie">
@@ -469,6 +473,10 @@ export function PrivacyPolicyPage() {
             <InfoItem
               title="Dostawca usług hostingowych (serwer w UE)"
               description="Serwer aplikacji i baza danych zlokalizowane w Europejskim Obszarze Gospodarczym."
+            />
+            <InfoItem
+              title="Obsługa techniczna serwisu (programista)"
+              description="Utrzymuje serwer, aplikację i kopie zapasowe. Ma przy tym techniczny dostęp do danych, w tym do planu treningowego, ale korzysta z niego wyłącznie w zakresie niezbędnym do utrzymania i naprawy systemu, na podstawie umowy powierzenia przetwarzania danych zawartej z administratorem."
             />
             <InfoItem
               title="Cloudflare, Inc. (ochrona i dostarczanie strony)"
