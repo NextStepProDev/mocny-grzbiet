@@ -184,6 +184,19 @@ describe('AdminUsers', () => {
     expect(screen.getByText('Wyślij wiadomość')).toBeInTheDocument()
   })
 
+  // A label that is not tied to its field reads as plain text: a screen reader announces the box
+  // as an unnamed "edit text", and clicking the label does not focus the field.
+  it('names the subject and message fields of the email modal by their labels', async () => {
+    const user = userEvent.setup()
+    await renderPage([regular])
+    await screen.findByText('Jan Kowalski')
+
+    await user.click(screen.getByText('Wyślij e-mail'))
+
+    expect(screen.getByLabelText('users.emailSubject')).toBe(screen.getByRole('textbox', { name: 'users.emailSubject' }))
+    expect(screen.getByLabelText('users.emailMessage').tagName).toBe('TEXTAREA')
+  })
+
   it('requests the next page when clicking next', async () => {
     const user = userEvent.setup()
     const adminApi = await renderPage([regular], { totalElements: 60, totalPages: 2 })
