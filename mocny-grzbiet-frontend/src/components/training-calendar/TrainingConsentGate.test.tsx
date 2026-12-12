@@ -60,8 +60,8 @@ describe('TrainingConsentGate', () => {
     const boxes = () => ({
       consent: screen.getByRole('checkbox', { name: /wyrażam zgodę na przetwarzanie/ }),
       statement: screen.getByRole('checkbox', { name: /nie występują u mnie przeciwwskazania/ }),
-      recording: screen.getByRole('checkbox', { name: /zdjęcia i nagrania wideo z moim udziałem/ }),
-      accept: screen.getByRole('button', { name: 'Akceptuję i przechodzę do planu' }),
+      recording: screen.getByRole('checkbox', { name: /zdjęcia i\snagrania wideo z\smoim udziałem/ }),
+      accept: screen.getByRole('button', { name: /Akceptuję i\sprzechodzę do planu/ }),
     })
 
     it('shouldWaitForBothTheConsentAndTheHealthStatement', async () => {
