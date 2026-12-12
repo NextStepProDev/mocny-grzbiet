@@ -98,6 +98,18 @@ else
   pass "search crawler (Googlebot) gets the SPA, no meta-refresh loop"
 fi
 
+# 3c. The SPA shell (served for every path without a prerendered file) must not name a canonical:
+# <Seo> sets the right one, and a canonical in the shell (it once carried the home page's) makes
+# every such page claim to be a copy of the home page. /logowanie has no prerendered file, so it
+# gets the shell. Here-string, not `echo | grep -q`: under pipefail an early-exiting grep can
+# SIGPIPE the echo and flip the result.
+SHELL_BODY=$(get -A "$GOOGLE_UA" "${BASE}/logowanie" || true)
+if grep -q ' rel="canonical"' <<<"$SHELL_BODY"; then
+  fail "the SPA shell carries a canonical — every page without its own file would claim it"
+else
+  pass "the SPA shell names no canonical"
+fi
+
 # 4. CSP lets the exercise-video library load -------------------------------
 # Same class of failure as the bot loop: it lives in nginx, not in Java, and no
 # test can see it, because the Vite dev server sends no CSP at all. A CSP that

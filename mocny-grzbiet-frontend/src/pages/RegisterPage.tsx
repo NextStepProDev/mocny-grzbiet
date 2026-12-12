@@ -42,7 +42,8 @@ export function RegisterPage() {
   // One title for every branch below: the notices, the spinner, the form and its success screen.
   return (
     <>
-      <Seo title={t('register.title')} path="/rejestracja" />
+      {/* A form, not content: kept out of the index instead of being filed as a page of the site. */}
+      <Seo title={t('register.title')} path="/rejestracja" noIndex />
       <RegisterPageContent />
     </>
   )
