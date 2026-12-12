@@ -43,7 +43,8 @@ export function LoginPage() {
 
   return (
     <div className={authStageClass}>
-      <Seo title={t('login.title')} path="/logowanie" />
+      {/* A form, not content: kept out of the index instead of being filed as a page of the site. */}
+      <Seo title={t('login.title')} path="/logowanie" noIndex />
       <div className={authCardClass}>
         <div className="text-center mb-6">
           <Brand size="lg" />
