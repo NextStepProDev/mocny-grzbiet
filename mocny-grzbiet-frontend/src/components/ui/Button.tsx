@@ -10,13 +10,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', loading, disabled, children, ...props }, ref) => {
-    const isInteractive = !disabled && !loading
     return (
       <button
         ref={ref}
-        // Press animation only on an interactive button — a disabled/loading button must give no
-        // tactile "click" feedback (it ignores the click anyway).
-        className={clsx(buttonClass(variant, size), isInteractive && 'active:scale-[0.97]', className)}
+        // The press animation is app-wide (utils/pressFeedback) and already skips a disabled button,
+        // which is what a loading one is.
+        className={clsx(buttonClass(variant, size), className)}
         disabled={disabled || loading}
         {...props}
       >

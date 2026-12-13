@@ -213,6 +213,9 @@ jobs:
           format: sarif
           output: trivy-backend.sarif
           severity: HIGH,CRITICAL
+          # Without this trivy-action drops `severity` for SARIF and reports every level, which is how
+          # LOW and MEDIUM findings ended up in the Security tab.
+          limit-severities-for-sarif: true
           ignore-unfixed: true
           exit-code: '0'
         env:
@@ -275,6 +278,9 @@ jobs:
           format: sarif
           output: trivy-backend.sarif
           severity: HIGH,CRITICAL
+          # Without this trivy-action drops `severity` for SARIF and reports every level, which is how
+          # LOW and MEDIUM findings ended up in the Security tab.
+          limit-severities-for-sarif: true
           ignore-unfixed: true
           exit-code: '0'
         env:
@@ -346,6 +352,9 @@ jobs:
           format: sarif
           output: trivy-postgres.sarif
           severity: HIGH,CRITICAL
+          # Without this trivy-action drops `severity` for SARIF and reports every level, which is how
+          # LOW and MEDIUM findings ended up in the Security tab.
+          limit-severities-for-sarif: true
           ignore-unfixed: true
           exit-code: '0'
       # Guarded like the one in the docker job above; note the guard names THIS job's file.
