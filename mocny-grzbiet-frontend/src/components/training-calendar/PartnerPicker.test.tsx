@@ -2,7 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { matchesPartner, PARTNER_SEARCH_FROM, PartnerPicker } from './PartnerPicker'
+import { PARTNER_SEARCH_FROM, PartnerPicker } from './PartnerPicker'
+import { matchesName as matchesPartner } from '../../utils/personSearch'
 import type { PartnerCandidate } from './adapter'
 
 vi.mock('react-i18next', () => ({

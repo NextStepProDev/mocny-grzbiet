@@ -85,7 +85,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
     })
 
     const COACH_TOOLS = {
-      '/api/admin/athletes': [],
+      // One client, so the list and its search field are on screen for axe.
+      '/api/admin/athletes': [{
+        id: 'a1', firstName: 'Anna', lastName: 'Kowalska', email: 'anna@example.com',
+        avatarUrl: null, unreadCount: 2, recordingConsent: false,
+      }],
       '/api/admin/exercise-videos': { content: [], page: 0, size: 30, totalElements: 0, totalPages: 0 },
       '/api/admin/training-templates': [],
       '/api/admin/personal-trainings/days-off': [
@@ -99,6 +103,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       await signInAs(page, ADMIN, COACH_TOOLS)
       await page.goto('/admin/podopieczni')
       await expect(page.getByRole('link', { name: /Użytkownicy i zaproszenia.*6 kont/ })).toBeVisible()
+      await expect(page.getByRole('searchbox', { name: 'Szukaj podopiecznego' })).toBeVisible()
       await expectNoViolations(page)
     })
 

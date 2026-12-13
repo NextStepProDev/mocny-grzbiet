@@ -66,12 +66,12 @@ function AdminSection({ tab }: { tab: typeof HOME | ModuleKey }) {
           </Link>
           <Module />
         </>
-      ) : openAthlete ? (
-        <AdminAthletes openAthlete={openAthlete} onOpen={setOpenAthlete} />
       ) : (
+        // One AdminAthletes in one place whether a calendar is open or not, so the list keeps what
+        // the coach typed into its search while they look at a client and come back.
         <div className="space-y-12">
-          <AdminAthletes openAthlete={null} onOpen={setOpenAthlete} />
-          <AdminToolTiles />
+          <AdminAthletes openAthlete={openAthlete} onOpen={setOpenAthlete} />
+          {!openAthlete && <AdminToolTiles />}
         </div>
       )}
     </div>
