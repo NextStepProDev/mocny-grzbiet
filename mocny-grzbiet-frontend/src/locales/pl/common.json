@@ -84,9 +84,31 @@
   "admin": {
     "kicker": "Panel trenera",
     "title": "Panel administratora",
-    "tabs": {
-      "athletes": "Podopieczni",
-      "users": "Użytkownicy"
+    "back": "Panel trenera",
+    "tools": {
+      "title": "Narzędzia",
+      "videos": "Biblioteka filmów",
+      "videosCount_one": "{{count}} film",
+      "videosCount_few": "{{count}} filmy",
+      "videosCount_many": "{{count}} filmów",
+      "videosCount_other": "{{count}} filmów",
+      "templates": "Szablony treningów",
+      "templatesCount_one": "{{count}} szablon",
+      "templatesCount_few": "{{count}} szablony",
+      "templatesCount_many": "{{count}} szablonów",
+      "templatesCount_other": "{{count}} szablonów",
+      "daysOff": "Dni wolne",
+      "daysOffNext": "Najbliższe: {{range}}",
+      "daysOffNone": "Nic nie zaplanowano",
+      "users": "Użytkownicy i zaproszenia",
+      "usersCount_one": "{{count}} konto",
+      "usersCount_few": "{{count}} konta",
+      "usersCount_many": "{{count}} kont",
+      "usersCount_other": "{{count}} kont",
+      "invitationsCount_one": "{{count}} zaproszenie czeka",
+      "invitationsCount_few": "{{count}} zaproszenia czekają",
+      "invitationsCount_many": "{{count}} zaproszeń czeka",
+      "invitationsCount_other": "{{count}} zaproszeń czeka"
     }
   },
   "share": {

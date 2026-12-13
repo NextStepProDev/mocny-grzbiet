@@ -41,3 +41,18 @@ describe('partner search plurals', () => {
     expect(matches(22)).toBe('Pasują 22 osoby')
   })
 })
+
+describe('coach tool tile plurals', () => {
+  const tool = (key: string, count: number) => i18n.t(`common:admin.tools.${key}`, { count })
+
+  it('declines the counts on the tiles', () => {
+    expect(tool('videosCount', 0)).toBe('0 filmów')
+    expect(tool('videosCount', 1)).toBe('1 film')
+    expect(tool('videosCount', 3)).toBe('3 filmy')
+    expect(tool('videosCount', 12)).toBe('12 filmów')
+    expect(tool('templatesCount', 22)).toBe('22 szablony')
+    expect(tool('usersCount', 5)).toBe('5 kont')
+    expect(tool('invitationsCount', 1)).toBe('1 zaproszenie czeka')
+    expect(tool('invitationsCount', 2)).toBe('2 zaproszenia czekają')
+  })
+})

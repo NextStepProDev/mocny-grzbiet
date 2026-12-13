@@ -84,17 +84,35 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       await expectNoViolations(page)
     })
 
-    test('trener: podopieczni i dni wolne', async ({ page }) => {
-      await signInAs(page, ADMIN, {
-        '/api/admin/athletes': [],
-        '/api/admin/exercise-videos': { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 },
-        '/api/admin/training-templates': [],
-        '/api/admin/personal-trainings/days-off': [
-          { id: 'd1', startDate: iso(today), endDate: iso(today), note: 'Urlop' },
-        ],
-      })
+    const COACH_TOOLS = {
+      '/api/admin/athletes': [],
+      '/api/admin/exercise-videos': { content: [], page: 0, size: 30, totalElements: 0, totalPages: 0 },
+      '/api/admin/training-templates': [],
+      '/api/admin/personal-trainings/days-off': [
+        { id: 'd1', startDate: iso(today), endDate: iso(today), note: 'Urlop' },
+      ],
+      '/api/admin/users': { content: USERS, page: 0, size: 1, totalElements: USERS.length, totalPages: USERS.length },
+      '/api/admin/invitations': [],
+    }
+
+    test('trener: podopieczni i kafelki narzędzi', async ({ page }) => {
+      await signInAs(page, ADMIN, COACH_TOOLS)
       await page.goto('/admin/podopieczni')
+      await expect(page.getByRole('link', { name: /Użytkownicy i zaproszenia.*6 kont/ })).toBeVisible()
+      await expectNoViolations(page)
+    })
+
+    test('trener: dni wolne', async ({ page }) => {
+      await signInAs(page, ADMIN, COACH_TOOLS)
+      await page.goto('/admin/dni-wolne')
       await expect(page.getByText('Urlop', { exact: true })).toBeVisible()
+      await expectNoViolations(page)
+    })
+
+    test('trener: biblioteka filmów', async ({ page }) => {
+      await signInAs(page, ADMIN, COACH_TOOLS)
+      await page.goto('/admin/filmy')
+      await expect(page.getByText('Biblioteka jest pusta. Dodaj pierwszy film.')).toBeVisible()
       await expectNoViolations(page)
     })
 
