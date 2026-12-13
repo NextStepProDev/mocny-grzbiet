@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import clsx from 'clsx'
 import { Archive, ArchiveRestore, Film, Pencil, Trash2 } from 'lucide-react'
 import { adminApi } from '../../api/admin'
@@ -8,6 +8,7 @@ import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner'
+import { QueryError } from '../../components/ui/QueryError'
 import { VideoSearchInput } from '../../components/exercise-videos/VideoSearchInput'
 import { useToast } from '../../context/ToastContext'
 import { parseYouTubeId, youTubeEmbedUrl } from '../../utils/youtube'
@@ -15,6 +16,8 @@ import type { ExerciseVideo, VideoMetadata } from '../../types'
 import { inputClass } from '../../utils/fieldClass'
 import { SHORT_STALE_MS } from '../../utils/queryFreshness'
 
+/** One screenful on a phone; the rest comes in on "Pokaż więcej", so a long library never loads at once. */
+const PAGE_SIZE = 30
 
 export function AdminExerciseVideos() {
   const { t } = useTranslation('calendar')
@@ -27,11 +30,20 @@ export function AdminExerciseVideos() {
   const [formOpen, setFormOpen] = useState(false)
   const [toDelete, setToDelete] = useState<ExerciseVideo | null>(null)
 
-  const videosQuery = useQuery({
-    queryKey: ['admin', 'exercise-videos', query, includeArchived],
-    queryFn: () => adminApi.getExerciseVideos({ query, includeArchived }),
+  // Paged rather than one request of 50: the list used to stop at the 50th clip with nothing saying
+  // there were more.
+  const videosQuery = useInfiniteQuery({
+    queryKey: ['admin', 'exercise-videos', 'list', query, includeArchived],
+    queryFn: ({ pageParam }) =>
+      adminApi.getExerciseVideos({ query, includeArchived, page: pageParam, size: PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: last => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
     staleTime: SHORT_STALE_MS,
+    // Search runs as you type: keep the previous results on screen until the new ones arrive.
+    placeholderData: keepPreviousData,
   })
+  const videos = videosQuery.data?.pages.flatMap(page => page.content) ?? []
+  const total = videosQuery.data?.pages[0]?.totalElements ?? 0
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['admin', 'exercise-videos'] })
 
@@ -77,11 +89,14 @@ export function AdminExerciseVideos() {
 
       {videosQuery.isLoading ? (
         <LoadingSpinner />
-      ) : videosQuery.data && videosQuery.data.content.length === 0 ? (
-        <p className="text-sm text-surface-500">{t('videos.empty')}</p>
+      ) : videosQuery.isError ? (
+        <QueryError error={videosQuery.error} onRetry={() => videosQuery.refetch()} />
+      ) : videos.length === 0 ? (
+        <p className="text-sm text-surface-500">{t(query.trim() ? 'videos.noMatches' : 'videos.empty')}</p>
       ) : (
-        <ul className={clsx('space-y-2 transition-opacity', videosQuery.isFetching && 'opacity-60')}>
-          {videosQuery.data?.content.map(video => (
+        <>
+        <ul className={clsx('space-y-2 transition-opacity', videosQuery.isPlaceholderData && 'opacity-60')}>
+          {videos.map(video => (
             <li key={video.id}
               className={clsx(
                 'flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-surface-900 p-2',
@@ -115,6 +130,19 @@ export function AdminExerciseVideos() {
             </li>
           ))}
         </ul>
+        {/* Only a library that ever needed paging says how much of it is on screen. */}
+        {total > PAGE_SIZE && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-surface-500">{t('videos.shown', { shown: videos.length, total })}</p>
+            {videosQuery.hasNextPage && (
+              <Button variant="secondary" size="sm" loading={videosQuery.isFetchingNextPage}
+                onClick={() => videosQuery.fetchNextPage()}>
+                {t('videos.showMore')}
+              </Button>
+            )}
+          </div>
+        )}
+        </>
       )}
 
       {formOpen && (

@@ -17,9 +17,8 @@ import { SHORT_STALE_MS } from '../../utils/queryFreshness'
 /**
  * Coach's entry point: pick a client, then their calendar takes over the whole tab.
  * <p>
- * The selection is lifted to AdminPage — the same idiom the trainings tab already uses — so the
- * library and template sections below can disappear while one person's plan is open, instead of
- * hanging under it and looking like they belong to that person.
+ * The selection is lifted to AdminPage so the tool tiles below can disappear while one person's plan
+ * is open, instead of hanging under it and looking like they belong to that person.
  */
 export function AdminAthletes({ openAthlete, onOpen }: {
   openAthlete: AthleteSummary | null
