@@ -186,7 +186,8 @@ Pełna lista endpointów wraz z pułapkami → [`API.md`](API.md).
 | `/polityka-prywatnosci` | PrivacyPolicyPage | polityka prywatności z danymi administratora |
 | `/regulamin` | TermsPage | regulamin — §8 to „Regulamin współpracy” Kacpra słowo w słowo; akceptacja obowiązkowa przy rejestracji i na `/uzupelnij-profil` (`terms_accepted_at` + `terms_version`); po zmianie wersji wszyscy poza trenerem akceptują ją ponownie |
 | `/wypisz-sie` | MarketingUnsubscribePage | rezygnacja z marketingu z linku w mailu |
-| `/admin/podopieczni` · `/admin/uzytkownicy` | AdminPage | panel trenera: podopieczni (kalendarz 1:1, cele, statystyki, biblioteka filmów, szablony), użytkownicy (zaproszenia, profil, włączenie planu 1:1, eksport RODO, usunięcie planu/konta, mailing) |
+| `/admin/podopieczni` | AdminPage | panel trenera: lista podopiecznych (klik → kalendarz 1:1, cele, statystyki), pod nią kafelki narzędzi z jednym faktem na kafelku (liczba filmów, szablonów, kont, najbliższy dzień wolny). Każde wejście na adres zaczyna od listy — `AdminSection` ma `key={location.key}`, więc „← Panel trenera” i „Panel admina” w nawigacji zamykają otwarty kalendarz |
+| `/admin/filmy` · `/admin/szablony` · `/admin/dni-wolne` · `/admin/uzytkownicy` | AdminPage | narzędzia „raz na jakiś czas”, każde na własnej stronie z „← Panel trenera”: biblioteka filmów (szukanie po nazwie, po 30 z „Pokaż więcej”), szablony, dni wolne, użytkownicy (zaproszenia, profil, włączenie planu 1:1, eksport RODO, usunięcie planu/konta, mailing) |
 | `/reset-password` · `/forgot-password` · `/oauth-callback` | — | przepływy konta (osobnego potwierdzania maila nie ma: konto z zaproszenia albo z Google jest od razu zweryfikowane) |
 
 Nawigacja: Strona główna · (Moje konto — zalogowany) · (Panel admina — admin) · (Zaloguj się — gość).

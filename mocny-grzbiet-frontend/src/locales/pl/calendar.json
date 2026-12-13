@@ -115,7 +115,7 @@
   "athletes": {
     "title": "Podopieczni",
     "subtitle": "Osoby z kalendarzem treningów indywidualnych.",
-    "empty": "Nikt nie ma jeszcze włączonego kalendarza 1:1. Włącz go w zakładce Użytkownicy.",
+    "empty": "Nikt nie ma jeszcze włączonego kalendarza 1:1. Włączysz go w kafelku „Użytkownicy i zaproszenia” niżej.",
     "back": "Wróć do listy podopiecznych",
     "unread_one": "{{count}} nowa rzecz",
     "unread_few": "{{count}} nowe rzeczy",
@@ -229,6 +229,9 @@
     "deleted": "Film usunięty z biblioteki.",
     "saved": "Zapisano.",
     "empty": "Biblioteka jest pusta. Dodaj pierwszy film.",
+    "noMatches": "Żaden film nie pasuje do wyszukiwania.",
+    "shown": "Pokazano {{shown}} z {{total}}",
+    "showMore": "Pokaż więcej",
     "pickTitle": "Wybierz film z biblioteki",
     "noResults": "Brak filmów pasujących do wyszukiwania.",
     "preview": "Podgląd filmu",
@@ -251,7 +254,7 @@
     "empty": "Brak szablonów. Dodaj pierwszy.",
     "insert": "Wstaw z szablonu",
     "pickTitle": "Wybierz szablon",
-    "pickEmpty": "Nie masz jeszcze szablonów. Dodasz je w panelu: Podopieczni → Szablony treningów (pod listą podopiecznych)."
+    "pickEmpty": "Nie masz jeszcze szablonów. Dodasz je w panelu trenera, w kafelku „Szablony treningów” pod listą podopiecznych."
   },
   "goals": {
     "title": "Cele",
