@@ -1,33 +1,11 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { inputClass } from '../../utils/fieldClass'
+import { matchesName } from '../../utils/personSearch'
 import type { PartnerCandidate } from './adapter'
 
 /** Below this many people the whole list fits in the box at a glance, and a search field is noise. */
 export const PARTNER_SEARCH_FROM = 8
-
-/**
- * Lower case without Polish diacritics, so "zolkiewska" finds "Żółkiewska" and "lukasz" finds
- * "Łukasz". `ł` needs its own line: it is a letter of its own in Unicode, not `l` plus a mark, so
- * NFD leaves it untouched.
- */
-export function normalizeForSearch(text: string): string {
-  return text
-    .toLocaleLowerCase('pl')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/ł/g, 'l')
-}
-
-/**
- * Every word typed has to start some word of the name, in any order: "kow" finds Ola Kowalska by
- * her surname, "ola k" narrows to her among several Olas, and "an" does not drag in every Joanna.
- */
-export function matchesPartner(name: string, query: string): boolean {
-  const words = normalizeForSearch(name).split(/\s+/).filter(Boolean)
-  const typed = normalizeForSearch(query).split(/\s+/).filter(Boolean)
-  return typed.every(part => words.some(word => word.startsWith(part)))
-}
 
 /**
  * The people a group training is shared with. Picked ones stay on top whatever is typed, so
@@ -47,7 +25,7 @@ export function PartnerPicker({
   const typed = searching && query.trim() !== ''
 
   const sorted = [...options].sort((a, b) => a.name.localeCompare(b.name, 'pl'))
-  const matches = typed ? sorted.filter(o => matchesPartner(o.name, query)) : sorted
+  const matches = typed ? sorted.filter(o => matchesName(o.name, query)) : sorted
   const shown = [
     ...sorted.filter(o => selected.includes(o.id)),
     ...matches.filter(o => !selected.includes(o.id)),

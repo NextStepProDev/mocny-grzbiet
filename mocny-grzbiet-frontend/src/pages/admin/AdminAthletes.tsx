@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, ChevronRight, Dumbbell } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Dumbbell, Search } from 'lucide-react'
 import { adminApi } from '../../api/admin'
 import { Avatar } from '../../components/ui/Avatar'
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner'
@@ -13,6 +13,8 @@ import { MaterialsBoard } from '../../components/materials/MaterialsBoard'
 import { TrainingStatsPanel } from '../../components/training-stats/TrainingStatsPanel'
 import type { AthleteSummary } from '../../types'
 import { SHORT_STALE_MS } from '../../utils/queryFreshness'
+import { inputClassWithIcon } from '../../utils/fieldClass'
+import { matchesPerson } from '../../utils/personSearch'
 
 /**
  * Coach's entry point: pick a client, then their calendar takes over the whole tab.
@@ -25,6 +27,9 @@ export function AdminAthletes({ openAthlete, onOpen }: {
   onOpen: (athlete: AthleteSummary | null) => void
 }) {
   const { t } = useTranslation('calendar')
+  // Filtered here rather than on the server: the list is every client with a plan, already loaded
+  // in full, so typing narrows it instantly with no request per keystroke.
+  const [search, setSearch] = useState('')
 
   // Memoised because <TrainingCalendar/> keys its own memos off the adapter's identity: built inline
   // it would be a new object every render, and every one of those memos would recompute for nothing.
@@ -43,6 +48,8 @@ export function AdminAthletes({ openAthlete, onOpen }: {
     refetchOnWindowFocus: true,
     refetchOnMount: 'always',
   })
+
+  const visible = (athletesQuery.data ?? []).filter(athlete => matchesPerson(athlete, search))
 
   if (openAthlete && adapter) {
     return (
@@ -92,8 +99,23 @@ export function AdminAthletes({ openAthlete, onOpen }: {
       ) : athletesQuery.data && athletesQuery.data.length === 0 ? (
         <p className="text-sm text-surface-500">{t('athletes.empty')}</p>
       ) : (
+        <>
+        <form role="search" onSubmit={e => e.preventDefault()} className="relative mb-3">
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-surface-500" />
+          <input
+            type="search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder={t('athletes.searchPlaceholder')}
+            aria-label={t('athletes.search')}
+            className={inputClassWithIcon}
+          />
+        </form>
+        {visible.length === 0 ? (
+          <p className="text-sm text-surface-500">{t('athletes.noMatches')}</p>
+        ) : (
         <ul className="space-y-2">
-          {athletesQuery.data?.map(athlete => (
+          {visible.map(athlete => (
             <li key={athlete.id}>
               <button
                 type="button"
@@ -121,6 +143,8 @@ export function AdminAthletes({ openAthlete, onOpen }: {
             </li>
           ))}
         </ul>
+        )}
+        </>
       )}
     </section>
   )

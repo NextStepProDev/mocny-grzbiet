@@ -19,14 +19,24 @@ vi.mock('./admin/AdminUsers', () => ({ AdminUsers: () => <p>modul-uzytkownicy</p
 vi.mock('./admin/AdminToolTiles', () => ({
   AdminToolTiles: () => <Link to="/admin/filmy">kafelek-filmy</Link>,
 }))
-vi.mock('./admin/AdminAthletes', () => ({
-  AdminAthletes: ({ openAthlete, onOpen }: {
-    openAthlete: { firstName: string } | null
-    onOpen: (a: { firstName: string } | null) => void
-  }) => openAthlete
-    ? <p>kalendarz-{openAthlete.firstName}</p>
-    : <button type="button" onClick={() => onOpen({ firstName: 'Ania' })}>lista-podopiecznych</button>,
-}))
+vi.mock('./admin/AdminAthletes', async () => {
+  const { useState } = await import('react')
+  return {
+    // Holds a search phrase of its own, like the real list, to show whether it survives a visit.
+    AdminAthletes: ({ openAthlete, onOpen }: {
+      openAthlete: { firstName: string } | null
+      onOpen: (a: { firstName: string } | null) => void
+    }) => {
+      const [search, setSearch] = useState('')
+      return openAthlete
+        ? <button type="button" onClick={() => onOpen(null)}>kalendarz-{openAthlete.firstName}</button>
+        : <>
+            <input aria-label="szukaj" value={search} onChange={e => setSearch(e.target.value)} />
+            <button type="button" onClick={() => onOpen({ firstName: 'Ania' })}>lista-podopiecznych</button>
+          </>
+    },
+  }
+})
 
 function renderAt(path: string) {
   render(
@@ -77,11 +87,21 @@ describe('AdminPage', () => {
     renderAt('/admin/podopieczni')
 
     await userEvent.click(screen.getByRole('button', { name: 'lista-podopiecznych' }))
-    expect(screen.getByText('kalendarz-Ania')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'kalendarz-Ania' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'kafelek-filmy' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('link', { name: 'navbar-panel' }))
     expect(screen.getByRole('button', { name: 'lista-podopiecznych' })).toBeInTheDocument()
+  })
+
+  it('shouldKeepTheClientSearchAfterVisitingACalendar', async () => {
+    renderAt('/admin/podopieczni')
+    await userEvent.type(screen.getByRole('textbox', { name: 'szukaj' }), 'ania')
+
+    await userEvent.click(screen.getByRole('button', { name: 'lista-podopiecznych' }))
+    await userEvent.click(screen.getByRole('button', { name: 'kalendarz-Ania' }))
+
+    expect(screen.getByRole('textbox', { name: 'szukaj' })).toHaveValue('ania')
   })
 
   it('shouldSendAnUnknownSectionToTheHomePage', () => {
