@@ -115,29 +115,35 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
   if (!isOpen) return null
 
   // A bottom sheet on a phone (within thumb reach, no floating box between 16px gutters), a centred
-  // dialog from `sm` up.
+  // dialog from `sm` up. The sheet has to read as a sheet: it slides up from the edge, carries a
+  // grab handle and a shadow cast upwards, and the page behind stays faintly visible. Without those
+  // it was a flat box stuck to the bottom of an almost black, heavily blurred screen.
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4">
-      <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/65 backdrop-blur-[3px] sm:bg-black/80 sm:backdrop-blur-md animate-fade" onClick={onClose} />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative w-full ${SIZE_CLASS[size]} max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-white/10 bg-surface-900 shadow-glow animate-rise focus:outline-none`}
+        className={`modal-panel relative w-full ${SIZE_CLASS[size]} max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-2xl border border-b-0 border-white/10 sm:border-b bg-surface-900 animate-sheet sm:animate-rise focus:outline-none`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-white/[0.07] bg-surface-900/95 backdrop-blur">
-          <h2 id={titleId} className="text-lg font-semibold tracking-tight text-white">{title}</h2>
-          <button
-            onClick={onClose}
-            aria-label={t('actions.close')}
-            className="-mr-2 rounded-full p-2 text-surface-400 transition-colors hover:bg-white/5 hover:text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
+        <div className="sticky top-0 z-10 border-b border-white/[0.07] bg-surface-900/95 backdrop-blur">
+          {/* Grab handle: tells a phone user this is a sheet over the page, not the page itself. */}
+          <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-white/20 sm:hidden" />
+          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 pt-2.5 pb-3.5 sm:py-4">
+            <h2 id={titleId} className="text-lg font-semibold tracking-tight text-white">{title}</h2>
+            <button
+              onClick={onClose}
+              aria-label={t('actions.close')}
+              className="-mr-2 rounded-full p-2 text-surface-400 transition-colors hover:bg-white/5 hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
-        <div className="p-5 sm:p-6">{children}</div>
+        <div className="p-5 pb-7 sm:p-6">{children}</div>
       </div>
     </div>
   )

@@ -45,6 +45,17 @@
     from { opacity: 0; transform: translateY(16px); }
     to   { opacity: 1; transform: none; }
   }
+  /* Phone bottom sheet: slides in from the screen edge rather than fading in place. */
+  --animate-sheet: sheet 0.45s var(--ease-out-expo) both;
+  @keyframes sheet {
+    from { transform: translateY(100%); }
+    to   { transform: none; }
+  }
+  --animate-fade: fade 0.3s ease-out both;
+  @keyframes fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
 }
 
 /* Tall condensed poster headline (Anton) — the one typographic signature of the site. Anton has a
@@ -179,6 +190,15 @@ html {
 }
 
 @layer components {
+  /* Dialog panel: a sheet on a phone casts its shadow upwards over the page and catches light on its
+     top edge; from `sm` up it is the centred card with the site's usual glow. */
+  .modal-panel {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 -24px 60px -12px rgb(0 0 0 / 0.85);
+  }
+  @media (width >= 40rem) {
+    .modal-panel { box-shadow: var(--shadow-glow); }
+  }
+
   .tool-tile {
     position: relative;
     isolation: isolate;
@@ -249,4 +269,5 @@ html {
   .global-loading-sweep { animation-duration: 2s; }
   /* Entrance animations are decoration; for this audience they just appear. */
   .animate-rise { animation: none; }
+  .animate-sheet, .animate-fade { animation: none; }
 }
