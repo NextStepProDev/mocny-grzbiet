@@ -137,7 +137,9 @@ function TemplateFormModal({
   }
 
   return (
-    <Modal isOpen onClose={onClose} title={template ? t('templates.editTitle') : t('templates.addTitle')}>
+    // Wide and tall from the start: a template is a whole session written out, not a one-liner, and
+    // the small default made the coach drag the corner every time.
+    <Modal isOpen size="lg" onClose={onClose} title={template ? t('templates.editTitle') : t('templates.addTitle')}>
       <form onSubmit={submit} className="space-y-4">
         <div>
           <label htmlFor="template-title" className="mb-1 block text-sm text-surface-300">
@@ -150,7 +152,7 @@ function TemplateFormModal({
           <label htmlFor="template-description" className="mb-1 block text-sm text-surface-300">
             {t('templates.description')}
           </label>
-          <textarea id="template-description" className={`${inputClass} min-h-32`} value={description}
+          <textarea id="template-description" className={`${inputClass} min-h-64 sm:min-h-96`} value={description}
             maxLength={2000} onChange={e => setDescription(e.target.value)} />
         </div>
 

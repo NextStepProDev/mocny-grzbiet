@@ -64,3 +64,78 @@ describe('Modal nesting', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 })
+
+/**
+ * The phone sheet shows a grab handle, and a handle promises a pull: dragging the header down past
+ * a threshold closes the dialog, a short pull springs back, and the close button stays a button.
+ */
+describe('Modal sheet drag', () => {
+  const header = () => screen.getByRole('heading', { name: 'Szablon' }).parentElement!.parentElement!
+
+  function drag(from: Element, dy: number, pointerType = 'touch') {
+    fireEvent.pointerDown(from, { pointerId: 1, clientY: 100, pointerType, isPrimary: true, button: 0 })
+    fireEvent.pointerMove(from, { pointerId: 1, clientY: 100 + dy, pointerType })
+    fireEvent.pointerUp(from, { pointerId: 1, clientY: 100 + dy, pointerType })
+  }
+
+  it('shouldCloseWhenTheSheetIsPulledDownFarEnough', () => {
+    const onClose = vi.fn()
+    render(<Modal isOpen onClose={onClose} title="Szablon">treść</Modal>)
+
+    drag(header(), 160)
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('shouldStayOpenAfterAShortPull', () => {
+    const onClose = vi.fn()
+    render(<Modal isOpen onClose={onClose} title="Szablon">treść</Modal>)
+
+    drag(header(), 30)
+
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog').style.translate).toBe('')
+  })
+
+  it('shouldNotCloseOnAnUpwardPull', () => {
+    const onClose = vi.fn()
+    render(<Modal isOpen onClose={onClose} title="Szablon">treść</Modal>)
+
+    drag(header(), -200)
+
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('shouldIgnoreAMouseDragSoDesktopDialogsStayPut', () => {
+    const onClose = vi.fn()
+    render(<Modal isOpen onClose={onClose} title="Szablon">treść</Modal>)
+
+    drag(header(), 300, 'mouse')
+
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('shouldNotPullTheCentredDialogOnATouchTablet', () => {
+    const original = window.matchMedia
+    window.matchMedia = ((query: string) => ({ matches: query.includes('min-width'), media: query })) as unknown as typeof window.matchMedia
+    try {
+      const onClose = vi.fn()
+      render(<Modal isOpen onClose={onClose} title="Szablon">treść</Modal>)
+
+      drag(header(), 300)
+
+      expect(onClose).not.toHaveBeenCalled()
+    } finally {
+      window.matchMedia = original
+    }
+  })
+
+  it('shouldNotStartADragFromTheCloseButton', () => {
+    const onClose = vi.fn()
+    render(<Modal isOpen onClose={onClose} title="Szablon">treść</Modal>)
+
+    drag(screen.getByRole('button', { name: 'actions.close' }), 300)
+
+    expect(onClose).not.toHaveBeenCalled()
+  })
+})
