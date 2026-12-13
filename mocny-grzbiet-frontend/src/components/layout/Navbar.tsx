@@ -144,7 +144,7 @@ export function Navbar({ overlay = false }: NavbarProps) {
                     aria-expanded={userMenuOpen}
                     aria-haspopup="menu"
                     aria-controls="user-menu"
-                    className="flex items-center gap-3 rounded-full py-1 pl-1 pr-3 hover:bg-white/5 active:scale-95 transition-all duration-150"
+                    className="flex items-center gap-3 rounded-full py-1 pl-1 pr-3 hover:bg-white/5 transition-colors duration-150"
                   >
                     <Avatar src={user?.avatarUrl} name={user?.firstName} className="w-9 h-9" />
 
@@ -203,7 +203,7 @@ export function Navbar({ overlay = false }: NavbarProps) {
             )}
 
             <button
-              className="md:hidden -mr-2 p-2 text-surface-100 active:scale-90 transition-transform duration-150"
+              className="md:hidden -mr-2 p-2 text-surface-100"
               aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"

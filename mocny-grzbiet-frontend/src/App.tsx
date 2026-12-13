@@ -7,6 +7,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { AdminRoute } from './components/layout/AdminRoute'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
 import { ScrollToTop } from './components/ScrollToTop'
+import { PressFeedback } from './components/PressFeedback'
 import { LoadingSpinner } from './components/ui/LoadingSpinner'
 
 const LoginPage = lazyWithReload(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })))
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ScrollToTop />
+      <PressFeedback />
       <Suspense fallback={<LazyFallback />}>
         <Routes>
           <Route path="/" element={<Layout />}>
