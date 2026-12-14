@@ -2,10 +2,10 @@
 #
 # Nightly backup: the whole database, the uploads volume, encrypted off-site.
 #
-# Runs from root's crontab at 03:00 — see the install note at the bottom of this file. It used to
-# live only on the production box, which meant a rebuild of that box lost it: the one file in the
-# backup system that had no backup. It ships from the repo now, the same way nginx.conf and
-# setup-swap.sh do.
+# Runs at 03:00 from /etc/cron.d/mocny-grzbiet-backup, which setup-backups.sh (next to this file)
+# installs on every deploy together with this script. It used to live only on the production box,
+# which meant a rebuild of that box lost it: the one file in the backup system that had no backup.
+# It ships from the repo now, the same way nginx.conf and setup-swap.sh do.
 #
 # Three rules this script exists to keep, each one learned the hard way somewhere:
 #
@@ -50,10 +50,12 @@ REMOTE="mg-crypt:"
 
 # How long copies live. Local is short because it is only a staging area and shares the disk with
 # the database; off-site is longer because that is the copy you reach for when you discover a problem
-# late, and "late" is the whole reason it exists. 40 days, not 90: inherited from the project this one
-# was forked from, where one 15 GB Google Drive account was shared by several projects and 90 days of
-# daily upload archives would have filled it (measured 2026-10-09). Revisit once this project's own
-# Drive and sizes are known.
+# late, and "late" is the whole reason it exists. 40 days, not 90: the copies go to the same 15 GB
+# Google Drive account as fire-academy, climbing and anovastudio (own folder, own encryption
+# passwords), and the privacy policy (section on retention) promises 40 days. Measured 2026-12-14
+# before this project joined: the three took ~440 MB together (climbing 355, anova 71, fire 17) —
+# the 13.2 GB worst case below predates trash-free pruning and change-only upload archives. This
+# project's own worst case, an uploads archive every night for 40 days, is ~1.5 GB.
 LOCAL_RETENTION_DAYS=7
 REMOTE_RETENTION_DAYS=40
 
@@ -201,7 +203,9 @@ fi
 # `copy`, never `sync`. See rule 1 at the top. The remote keeps its own, much longer history, and
 # the local prune below cannot reach it.
 log "Copy to Google Drive (encrypted remote)..."
-rclone copy /backups "$REMOTE" --log-file="$LOG" --log-level NOTICE
+# `.part` files are excluded: an unverified artefact must not reach the remote — the one left by a
+# dump that died mid-run would otherwise be copied on the next night and kept there for 40 days.
+rclone copy /backups "$REMOTE" --exclude "*.part" --log-file="$LOG" --log-level NOTICE
 
 # Pruned separately and slowly. --min-age is a filter, so nothing newer can be caught by it.
 # --drive-use-trash=false deletes for good instead of moving to the Drive trash. The trash counts
@@ -228,14 +232,10 @@ ping_healthcheck ""
 
 # --- installing this on the server ----------------------------------------------------------------
 #
-#   sudo install -m 0755 mocny-grzbiet-backup.sh /usr/local/bin/mocny-grzbiet-backup.sh
-#   sudo crontab -l | grep -q mocny-grzbiet-backup || \
-#       (sudo crontab -l; echo "0 3 * * * /usr/local/bin/mocny-grzbiet-backup.sh") | sudo crontab -
+# Nothing to copy by hand: every Deploy runs setup-backups.sh, which installs this script, its log
+# rotation and the cron entry. What stays manual (once per server, root-only, never in this repo) is
+# the rclone remote `mg-crypt:` and the failure alarm — RESTORE.md, section 0:
 #
-# For the failure alarm, create an account at https://healthchecks.io (free), add a check that
-# expects a daily ping, and put its URL on the server — root-only, never in this repo:
-#
-#   printf 'HEALTHCHECK_URL=https://hc-ping.com/YOUR-UUID\n' | sudo tee /etc/mocny-grzbiet-backup.env
-#   sudo chmod 600 /etc/mocny-grzbiet-backup.env
+#   sudo nano /etc/mocny-grzbiet-backup.env     # HEALTHCHECK_URL=https://hc-ping.com/YOUR-UUID
 #
 # Restoring is documented in RESTORE.md, next to this file. Read it before you need it.

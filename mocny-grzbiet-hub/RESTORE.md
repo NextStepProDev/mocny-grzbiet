@@ -4,7 +4,7 @@ Procedura na dzień, w którym baza produkcyjna przestaje istnieć. **Przećwicz
 potrzebna** — kopia, z której nigdy nie odtwarzano, jest hipotezą, nie kopią zapasową. Sekcja
 „Ćwiczenie" na końcu opisuje, jak to zrobić bez dotykania produkcji.
 
-Kopie robi `mocny-grzbiet-backup.sh` (cron roota, 03:00). Dwa osobne zbiory:
+Kopie robi `mocny-grzbiet-backup.sh` (`/etc/cron.d/mocny-grzbiet-backup`, 03:00 czasu serwera, czyli UTC). Dwa osobne zbiory:
 
 | co | gdzie lokalnie | ile dni | na Dysku Google |
 |---|---|---|---|
@@ -19,13 +19,112 @@ plików z tego samego dnia albo wcześniejsze** — brak nowszego archiwum znacz
 pliki od tamtej pory się nie zmieniły. Stan porównania: `/var/lib/mocny-grzbiet-backup/files-state`;
 jego skasowanie wymusza archiwum przy najbliższym przebiegu.
 
-40 dni, nie 90 — liczba odziedziczona z Fire Academy, gdzie jeden Dysk (15 GB) dzieliło kilka
-projektów (policzone 09.10.2026). Do przeliczenia, gdy znany będzie Dysk tego projektu.
+40 dni, nie 90: kopie lecą na ten sam Dysk Google (15 GB) co Fire Academy, climbing i anovastudio —
+we własnym folderze `mocny-grzbiet-backups-enc`, z własnymi hasłami szyfrowania. Zmierzone 14.12.2026,
+zanim ten projekt dołączył: trzy pozostałe zajmowały razem ok. 440 MB. Najgorszy przypadek tutaj
+(archiwum zdjęć co noc przez 40 dni) to ok. 1,5 GB. 40 dni obiecuje też polityka prywatności.
 
 Zdalny dysk to `mg-crypt:` — **remote typu `crypt`**, czyli rclone szyfruje pliki przed
 wysłaniem i Google nie widzi ich treści ani prawdziwych nazw. Deszyfrowanie dzieje się samo przy
 pobieraniu przez rclone; bez konfiguracji rclone z tej maszyny pliki są bezużyteczne. To także
 znaczy, że **utrata konfiguracji rclone = utrata dostępu do kopii** — patrz „Czego pilnować".
+
+---
+
+## 0. Jednorazowa konfiguracja (raz na serwer)
+
+Skrypt, harmonogram (03:00) i rotację logu instaluje **workflow Deploy** (`setup-backups.sh`, jak
+w abcwspinania). Ręcznie robi się tylko to, co jest sekretem — dlatego nie ma tego w repo.
+Polecenia `ssh mocny-grzbiet` zakładają wpis w `~/.ssh/config` na Macu:
+
+```
+Host mocny-grzbiet
+  HostName <IP serwera>
+  User ubuntu
+  IdentityFile ~/.ssh/mocny-grzbiet
+```
+
+### 0.1 Google Drive + szyfrowanie (`rclone.conf`)
+
+Kopie lądują na wspólnym Dysku kopii (ten sam co Fire, climbing, anovastudio) **zaszyfrowane przed
+wysłaniem** (remote typu `crypt`). Bez haseł z `rclone.conf` **nie odczyta ich nikt** — także przez
+przeglądarkę Drive. Token i hasła ani razu nie pojawiają się na ekranie. Serwer dostaje **własną**
+zgodę Google, nie kopię tokenu z innego serwera — da się ją cofnąć bez psucia pozostałych kopii.
+
+1. **Na Macu** — logowanie do Google (serwer nie ma przeglądarki). Otworzy się przeglądarka:
+   wybierz **konto Dysku kopii**, „Zezwól”, poczekaj na „Success”.
+   ```bash
+   brew install rclone            # jeśli go nie ma
+   rclone config create gdrive drive scope=drive.file > /dev/null 2>&1; echo "exit=$?"
+   ```
+   `scope=drive.file`: rclone widzi tylko pliki utworzone przez rclone, nie cały Drive.
+
+2. **Na Macu** — przeniesienie połączenia na serwer, bez wyświetlania tokenu:
+   ```bash
+   CONF="$(rclone config file | tail -1)"
+   { echo "[gdrive]"; sed -n '/^\[gdrive\]$/,/^$/p' "$CONF" | sed '1d'; } \
+     | ssh mocny-grzbiet 'sudo install -d -m 700 /root/.config/rclone \
+         && sudo install -m 600 /dev/null /root/.config/rclone/rclone.conf \
+         && sudo tee /root/.config/rclone/rclone.conf >/dev/null'
+   rclone config delete gdrive     # token nie jest już potrzebny na Macu
+   ```
+   ⚠️ To NADPISUJE `rclone.conf` na serwerze. Przy wymianie samego tokenu na działającym serwerze
+   użyj `sudo rclone config` → edytuj `gdrive`.
+
+3. **Na serwerze** (`ssh mocny-grzbiet`) — zaszyfrowany folder. Hasła (256 bitów każde) powstają na
+   serwerze i nie są nigdzie wypisywane:
+   ```bash
+   sudo rclone config create mg-crypt crypt remote=gdrive:mocny-grzbiet-backups-enc \
+     filename_encryption=standard directory_name_encryption=true \
+     password="$(openssl rand -hex 32)" password2="$(openssl rand -hex 32)" \
+     --obscure >/dev/null 2>&1; echo "create=$?"
+   sudo rclone listremotes --long   # mg-crypt: crypt, gdrive: drive
+   ```
+
+4. ⚠️ **Zapisz cały `rclone.conf` w menedżerze haseł — OD RAZU.** Wykonaj to we WŁASNYM terminalu
+   (nie w czacie z Claude), skopiuj wynik do notatki „Mocny Grzbiet — rclone.conf (kopie zapasowe)”:
+   ```bash
+   ssh mocny-grzbiet 'sudo cat /root/.config/rclone/rclone.conf'
+   ```
+   Bez tego pliku kopie na Drive to szum: przy utracie serwera **nie ma czego odtworzyć**.
+
+5. Sprawdzenie — mała próba zapisu i odczytu przez szyfrowanie:
+   ```bash
+   echo test | sudo rclone rcat mg-crypt:probe/p.txt && sudo rclone cat mg-crypt:probe/p.txt
+   sudo rclone purge mg-crypt:probe
+   ```
+   ⚠️ `rclone lsl` na tym Drive bywa wolny (minuta i dłużej) — to nie awaria.
+
+### 0.2 Alarm, gdy kopia się nie zrobi (healthchecks.io)
+
+Bez tego nieudana kopia jest **cicha** — dowiadujesz się dopiero, gdy jest potrzebna.
+
+1. healthchecks.io → nowy check „mocny-grzbiet backup”, **Period 1 day, Grace 2 hours**,
+   powiadomienie mailem.
+2. Na serwerze (adres z checka):
+   ```bash
+   echo 'HEALTHCHECK_URL="https://hc-ping.com/<uuid>"' | sudo tee /etc/mocny-grzbiet-backup.env >/dev/null
+   sudo chmod 600 /etc/mocny-grzbiet-backup.env
+   ```
+   Plik tworzy pusty `setup-backups.sh` i **nigdy go nie nadpisuje** — wartość przeżywa deploye.
+
+### 0.3 ⚠️ `.env` serwera też do menedżera haseł
+
+Przy utracie serwera potrzebne są **dwie** notatki: `rclone.conf` (klucz do kopii, 0.1) i `.env`
+aplikacji — hasło bazy, `JWT_SECRET`, poczta. GitHub nie pozwala odczytać zapisanych sekretów, więc
+bez tej notatki trzeba by je wymyślać od nowa. We **własnym terminalu**:
+```bash
+ssh mocny-grzbiet 'cat /opt/mocny-grzbiet/.env'
+```
+Notatka „Mocny Grzbiet — .env (serwer)”. Po każdej zmianie `.env` — zaktualizuj ją.
+
+### 0.4 Pierwsza kopia ręcznie
+
+```bash
+sudo /usr/local/bin/mocny-grzbiet-backup.sh && sudo tail -15 /var/log/mocny-grzbiet-backup.log
+sudo rclone lsl mg-crypt:            # db/ i files/ z dzisiejszą datą
+```
+W healthchecks.io check powinien zrobić się zielony. Potem **„Ćwiczenie” na końcu tego pliku**.
 
 ---
 

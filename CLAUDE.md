@@ -367,8 +367,9 @@ Decyzja Mateusza: wyciąć od razu, a stały grafik Kacpra zaprojektować od now
    miejsce na ≥ 512m (INFRA.md, pomiar soak) — osobna decyzja.
 6. GitHub: sekrety `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (osobny klucz tylko do deployu),
    `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` (odcisk klucza **ECDSA**) i zmienna `SITE_URL` — ustawione.
-7. **Otwarte:** kopie — `rclone config` z remote'em `mg-crypt` (crypt na własnym folderze Drive),
-   `/etc/mocny-grzbiet-backup.env` z `HEALTHCHECK_URL`, wpis w crontab (instrukcja na końcu skryptu).
+7. **Otwarte:** kopie — skrypt, cron i rclone instaluje Deploy (`setup-backups.sh`); ręcznie zostaje
+   `rclone.conf` z remote'em `mg-crypt` (wspólny Dysk kopii, własny folder) i `HEALTHCHECK_URL` —
+   `mocny-grzbiet-hub/RESTORE.md`, sekcja 0.
 8. SMTP: **tymczasowo** nadawcą jest prywatny Gmail Kacpra (`MAIL_USERNAME` + hasło aplikacji w `.env`
    na serwerze); docelowo `mocny.grzbiet@gmail.com` — zmiana dwóch linii w `.env` i
    `up -d --force-recreate backend`. `ADMIN_EMAIL=mocny.grzbiet@gmail.com`.

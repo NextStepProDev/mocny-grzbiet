@@ -31,11 +31,15 @@
 
 ### Kopie zapasowe
 
-`mocny-grzbiet-hub/mocny-grzbiet-backup.sh` — cron roota 03:00, zrzut całej bazy + wolumen uploadów,
+`mocny-grzbiet-hub/mocny-grzbiet-backup.sh` — `/etc/cron.d/mocny-grzbiet-backup` 03:00, zrzut całej bazy + wolumen uploadów,
 wysyłka na `mg-crypt:` (**remote typu `crypt`**, więc rclone szyfruje przed wysłaniem — to jest
-to, co obiecuje sekcja 7 polityki prywatności). Lokalnie 7 dni, na Dysku 40 — liczba z Fire, gdzie
-jeden Dysk (15 GB) dzieliło kilka projektów i 90 dni by go zapchało (09.10.2026). Remote `mg-crypt`
-ma własny folder i własne hasła szyfrowania — nie współdzieli niczego z kopiami Fire.
+to, co obiecuje sekcja 7 polityki prywatności). Lokalnie 7 dni, na Dysku 40 (tyle obiecuje polityka).
+Dysk (15 GB) jest **wspólny** z Fire, climbing i anovastudio, ale `mg-crypt` ma własny folder
+(`mocny-grzbiet-backups-enc`), własną zgodę Google i własne hasła szyfrowania. Zmierzone 14.12.2026:
+trzy pozostałe zajmowały razem ok. 440 MB, a najgorszy przypadek tutaj (archiwum zdjęć co noc) to ok. 1,5 GB.
+**Instalacja:** `setup-backups.sh` (jak w abcwspinania) uruchamiany przez każdy Deploy — rclone, skrypt,
+rotacja logu, wpis crona, katalogi. Ręcznie, raz na serwer: `rclone.conf` i `HEALTHCHECK_URL`
+(RESTORE.md, sekcja 0).
 Archiwum uploadów powstaje **tylko gdy pliki się zmieniły** (odcisk: ścieżka, rozmiar, data
 modyfikacji), najrzadziej co 30 dni — każde jest pełne, a odtworzenie bierze najnowsze archiwum
 nie późniejsze niż zrzut (szczegóły w RESTORE.md).
