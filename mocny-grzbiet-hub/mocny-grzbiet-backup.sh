@@ -50,12 +50,13 @@ REMOTE="mg-crypt:"
 
 # How long copies live. Local is short because it is only a staging area and shares the disk with
 # the database; off-site is longer because that is the copy you reach for when you discover a problem
-# late, and "late" is the whole reason it exists. 40 days, not 90: the copies go to the same 15 GB
-# Google Drive account as fire-academy, climbing and anovastudio (own folder, own encryption
-# passwords), and the privacy policy (section on retention) promises 40 days. Measured 2026-12-14
-# before this project joined: the three took ~440 MB together (climbing 355, anova 71, fire 17) —
-# the 13.2 GB worst case below predates trash-free pruning and change-only upload archives. This
-# project's own worst case, an uploads archive every night for 40 days, is ~1.5 GB.
+# late, and "late" is the whole reason it exists. 40 days, because the privacy policy (section on
+# retention) promises 40. The copies go to the same 15 GB Google Drive account as abcwspinania (own
+# folder, own encryption passwords, own Google grant) — a personal account, so Gmail and Photos draw
+# on the same 15 GB. Measured 2026-12-14 before this project joined: 776 MB of Drive files (631 MB of
+# them abcwspinania's copies) plus 331 MB of mail and photos, 13.9 GB free. This project's worst
+# case, an uploads archive every night for 40 days, is ~1.5 GB. A full account makes the upload
+# fail, which the health check reports.
 LOCAL_RETENTION_DAYS=7
 REMOTE_RETENTION_DAYS=40
 
@@ -210,8 +211,9 @@ rclone copy /backups "$REMOTE" --exclude "*.part" --log-file="$LOG" --log-level 
 # Pruned separately and slowly. --min-age is a filter, so nothing newer can be caught by it.
 # --drive-use-trash=false deletes for good instead of moving to the Drive trash. The trash counts
 # against the account's 15 GB and Google empties it only after 30 days, so every copy held space for
-# 70 days, not 40 — 13.2 GB of 15 in the worst case across the three projects sharing the account
-# (measured 2026-10-12). An expired backup has nothing worth undeleting.
+# 70 days, not 40 — 13.2 GB of 15 in the worst case for fire-academy (where this script comes from),
+# climbing and anovastudio, which share one account (measured 2026-10-12). An expired backup has
+# nothing worth undeleting.
 log "Pruning off-site copies older than ${REMOTE_RETENTION_DAYS} days..."
 rclone delete "$REMOTE" --min-age "${REMOTE_RETENTION_DAYS}d" --drive-use-trash=false --log-file="$LOG" --log-level NOTICE
 

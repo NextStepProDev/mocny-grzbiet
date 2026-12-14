@@ -19,10 +19,12 @@ plików z tego samego dnia albo wcześniejsze** — brak nowszego archiwum znacz
 pliki od tamtej pory się nie zmieniły. Stan porównania: `/var/lib/mocny-grzbiet-backup/files-state`;
 jego skasowanie wymusza archiwum przy najbliższym przebiegu.
 
-40 dni, nie 90: kopie lecą na ten sam Dysk Google (15 GB) co Fire Academy, climbing i anovastudio —
-we własnym folderze `mocny-grzbiet-backups-enc`, z własnymi hasłami szyfrowania. Zmierzone 14.12.2026,
-zanim ten projekt dołączył: trzy pozostałe zajmowały razem ok. 440 MB. Najgorszy przypadek tutaj
-(archiwum zdjęć co noc przez 40 dni) to ok. 1,5 GB. 40 dni obiecuje też polityka prywatności.
+40 dni, bo tyle obiecuje polityka prywatności. Kopie lecą na ten sam Dysk Google (15 GB) co
+abcwspinania — we własnym folderze `mocny-grzbiet-kopie`, z własnymi hasłami szyfrowania. To konto
+prywatne, więc Gmail i Zdjęcia biorą z tej samej puli. Zmierzone 14.12.2026, zanim ten projekt dołączył:
+pliki na Dysku 776 MB (z tego kopie abcwspinania 631 MB), poczta i zdjęcia 331 MB, wolne 13,9 GB.
+Najgorszy przypadek tutaj (archiwum zdjęć co noc przez 40 dni) to ok. 1,5 GB. Pełne konto = wysyłka
+pada, a monitor (0.2) zgłasza błąd.
 
 Zdalny dysk to `mg-crypt:` — **remote typu `crypt`**, czyli rclone szyfruje pliki przed
 wysłaniem i Google nie widzi ich treści ani prawdziwych nazw. Deszyfrowanie dzieje się samo przy
@@ -46,13 +48,13 @@ Host mocny-grzbiet
 
 ### 0.1 Google Drive + szyfrowanie (`rclone.conf`)
 
-Kopie lądują na wspólnym Dysku kopii (ten sam co Fire, climbing, anovastudio) **zaszyfrowane przed
+Kopie lądują na Dysku kopii abcwspinania (to samo konto Google) **zaszyfrowane przed
 wysłaniem** (remote typu `crypt`). Bez haseł z `rclone.conf` **nie odczyta ich nikt** — także przez
 przeglądarkę Drive. Token i hasła ani razu nie pojawiają się na ekranie. Serwer dostaje **własną**
 zgodę Google, nie kopię tokenu z innego serwera — da się ją cofnąć bez psucia pozostałych kopii.
 
 1. **Na Macu** — logowanie do Google (serwer nie ma przeglądarki). Otworzy się przeglądarka:
-   wybierz **konto Dysku kopii**, „Zezwól”, poczekaj na „Success”.
+   wybierz **to samo konto, na którym leżą kopie abcwspinania**, „Zezwól”, poczekaj na „Success”.
    ```bash
    brew install rclone            # jeśli go nie ma
    rclone config create gdrive drive scope=drive.file > /dev/null 2>&1; echo "exit=$?"
@@ -74,7 +76,7 @@ zgodę Google, nie kopię tokenu z innego serwera — da się ją cofnąć bez p
 3. **Na serwerze** (`ssh mocny-grzbiet`) — zaszyfrowany folder. Hasła (256 bitów każde) powstają na
    serwerze i nie są nigdzie wypisywane:
    ```bash
-   sudo rclone config create mg-crypt crypt remote=gdrive:mocny-grzbiet-backups-enc \
+   sudo rclone config create mg-crypt crypt remote=gdrive:mocny-grzbiet-kopie \
      filename_encryption=standard directory_name_encryption=true \
      password="$(openssl rand -hex 32)" password2="$(openssl rand -hex 32)" \
      --obscure >/dev/null 2>&1; echo "create=$?"
