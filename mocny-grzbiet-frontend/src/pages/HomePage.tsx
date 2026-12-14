@@ -82,7 +82,10 @@ export function HomePage() {
         <div aria-hidden="true" className="absolute inset-0 bg-surface-950/20" />
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-surface-950/85 to-transparent" />
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20 lg:px-8">
-          <p className="kicker animate-rise">{t('home.kicker')}</p>
+          {/* Lighter than the shared kicker grey: here it sits on the photo, and on a phone it lands on
+              Kacper's shoulder, where #b0b0b0 all but disappeared. `!` because the kicker utility sets
+              its own colour. */}
+          <p className="kicker !text-surface-200 animate-rise">{t('home.kicker')}</p>
           {/* Solid first name, the surname as a contour. The space between the two spans keeps the
               accessible name "Kacper Dąbrowski" rather than "KacperDąbrowski". pb-[0.3em] leaves room
               for the ogonek of "Ą", which hangs below the line at this line-height. */}
