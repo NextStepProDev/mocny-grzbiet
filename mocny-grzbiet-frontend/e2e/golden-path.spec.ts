@@ -37,6 +37,28 @@ test.describe('Golden Path — gość', () => {
     await expect(page.getByRole('button', { name: /Zaloguj/ })).toBeVisible()
   })
 
+  // Measured in a real browser: both rules fight other CSS (the kicker utility sets its own colour,
+  // the photo has inset-0 and h-full), and only the computed result says which one won.
+  test('na telefonie twarz w hero stoi nad napisem, a napis nad imieniem jest jasny', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    const hero = page.locator('section').first()
+    const photo = hero.getByRole('img', { name: 'Ćwiczenie na kółkach gimnastycznych w studiu' })
+    await expect(photo).toBeVisible()
+
+    // Lifted: drawn 140% of the screen tall and anchored to the bottom, so the face (48% down the
+    // photo) lands above the kicker instead of under the headline.
+    const box = (await photo.boundingBox())!
+    const kicker = (await hero.locator('.kicker').boundingBox())!
+    expect(box.height).toBeGreaterThan(844 * 1.3)
+    expect(box.y + box.height * 0.48).toBeLessThan(kicker.y)
+
+    // The hero kicker sits on the photo and is lighter (#e3e3e3) than the kicker of the sections on
+    // the plain dark background, which keep the shared grey (#b0b0b0).
+    await expect(hero.locator('.kicker')).toHaveCSS('color', 'rgb(227, 227, 227)')
+    await expect(page.locator('#o-mnie .kicker')).toHaveCSS('color', 'rgb(176, 176, 176)')
+  })
+
   test('polityka prywatności jest dostępna ze stopki', async ({ page }) => {
     await page.goto('/')
     await page.locator('footer').getByRole('link', { name: 'Polityka prywatności' }).click()
