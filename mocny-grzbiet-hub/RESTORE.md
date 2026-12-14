@@ -50,8 +50,20 @@ Host mocny-grzbiet
 
 Kopie lądują na Dysku kopii abcwspinania (to samo konto Google) **zaszyfrowane przed
 wysłaniem** (remote typu `crypt`). Bez haseł z `rclone.conf` **nie odczyta ich nikt** — także przez
-przeglądarkę Drive. Token i hasła ani razu nie pojawiają się na ekranie. Serwer dostaje **własną**
-zgodę Google, nie kopię tokenu z innego serwera — da się ją cofnąć bez psucia pozostałych kopii.
+przeglądarkę Drive. Token i hasła ani razu nie pojawiają się na ekranie.
+
+> ⚠️ **Na pierwszym serwerze (14.12.2026) połączenie `gdrive` jest skopiowane z serwera abcwspinania**,
+> nie zrobione krokami 1–2: logowanie przez wspólną aplikację rclone kończyło się u Google błędem
+> `403 rate_limit_exceeded`. Skutek: **jedna zgoda Google na dwie aplikacje** — cofnięcie dostępu
+> rclone w ustawieniach konta Google zatrzymuje kopie obu naraz (healthchecks zgłosi oba). Kopia
+> połączenia, bez wyświetlania tokenu:
+> ```bash
+> ssh abcwspinania 'sudo awk "/^\[/{p=(\$0==\"[gdrive]\")} p" /root/.config/rclone/rclone.conf' \
+>   | ssh mocny-grzbiet 'sudo install -d -m 700 /root/.config/rclone \
+>       && sudo install -m 600 /dev/null /root/.config/rclone/rclone.conf \
+>       && sudo tee /root/.config/rclone/rclone.conf >/dev/null'
+> ```
+> Własna zgoda dla tego serwera = kroki 1–2, gdy limit minie (albo własny klient OAuth w Google Cloud).
 
 1. **Na Macu** — logowanie do Google (serwer nie ma przeglądarki). Otworzy się przeglądarka:
    wybierz **to samo konto, na którym leżą kopie abcwspinania**, „Zezwól”, poczekaj na „Success”.

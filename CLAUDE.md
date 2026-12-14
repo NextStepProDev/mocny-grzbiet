@@ -367,9 +367,10 @@ Decyzja Mateusza: wyciąć od razu, a stały grafik Kacpra zaprojektować od now
    miejsce na ≥ 512m (INFRA.md, pomiar soak) — osobna decyzja.
 6. GitHub: sekrety `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (osobny klucz tylko do deployu),
    `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` (odcisk klucza **ECDSA**) i zmienna `SITE_URL` — ustawione.
-7. **Otwarte:** kopie — skrypt, cron i rclone instaluje Deploy (`setup-backups.sh`); ręcznie zostaje
-   `rclone.conf` z remote'em `mg-crypt` (Dysk kopii abcwspinania, własny folder `mocny-grzbiet-kopie`) i `HEALTHCHECK_URL` —
-   `mocny-grzbiet-hub/RESTORE.md`, sekcja 0.
+7. Kopie — **działają od 14.12.2026**: skrypt, cron i rclone instaluje Deploy (`setup-backups.sh`); ręcznie
+   zrobione `rclone.conf` z remote'em `mg-crypt` (Dysk kopii abcwspinania, własny folder `mocny-grzbiet-kopie`,
+   zgoda Google wspólna z abcwspinania) i `HEALTHCHECK_URL`; pierwsza kopia odtworzona na próbę
+   (`mocny-grzbiet-hub/RESTORE.md`, sekcja 0).
 8. SMTP: **tymczasowo** nadawcą jest prywatny Gmail Kacpra (`MAIL_USERNAME` + hasło aplikacji w `.env`
    na serwerze); docelowo `mocny.grzbiet@gmail.com` — zmiana dwóch linii w `.env` i
    `up -d --force-recreate backend`. `ADMIN_EMAIL=mocny.grzbiet@gmail.com`.

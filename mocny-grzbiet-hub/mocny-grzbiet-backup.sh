@@ -52,11 +52,11 @@ REMOTE="mg-crypt:"
 # the database; off-site is longer because that is the copy you reach for when you discover a problem
 # late, and "late" is the whole reason it exists. 40 days, because the privacy policy (section on
 # retention) promises 40. The copies go to the same 15 GB Google Drive account as abcwspinania (own
-# folder, own encryption passwords, own Google grant) — a personal account, so Gmail and Photos draw
-# on the same 15 GB. Measured 2026-12-14 before this project joined: 776 MB of Drive files (631 MB of
-# them abcwspinania's copies) plus 331 MB of mail and photos, 13.9 GB free. This project's worst
-# case, an uploads archive every night for 40 days, is ~1.5 GB. A full account makes the upload
-# fail, which the health check reports.
+# folder, own encryption passwords; the Google grant is shared with it, RESTORE.md 0.1) — a personal
+# account, so Gmail and Photos draw on the same 15 GB. Measured 2026-12-14 before this project
+# joined: 776 MB of Drive files (631 MB of them abcwspinania's copies) plus 331 MB of mail and photos,
+# 13.9 GB free. This project's worst case, an uploads archive every night for 40 days, is ~1.5 GB.
+# A full account makes the upload fail, which the health check reports.
 LOCAL_RETENTION_DAYS=7
 REMOTE_RETENTION_DAYS=40
 

@@ -35,7 +35,8 @@
 wysyłka na `mg-crypt:` (**remote typu `crypt`**, więc rclone szyfruje przed wysłaniem — to jest
 to, co obiecuje sekcja 7 polityki prywatności). Lokalnie 7 dni, na Dysku 40 (tyle obiecuje polityka).
 Dysk (15 GB) to **konto Google kopii abcwspinania** (prywatne — Gmail i Zdjęcia biorą z tej samej puli),
-ale `mg-crypt` ma własny folder (`mocny-grzbiet-kopie`), własną zgodę Google i własne hasła szyfrowania.
+ale `mg-crypt` ma własny folder (`mocny-grzbiet-kopie`) i własne hasła szyfrowania. Zgoda Google (połączenie `gdrive`) jest
+**wspólna z abcwspinania** — skopiowana, bo logowanie rclone padało na limicie Google (RESTORE.md, 0.1).
 Zmierzone 14.12.2026, przed dołączeniem: wolne 13,9 GB; najgorszy przypadek tutaj (archiwum zdjęć co noc) to ok. 1,5 GB.
 **Instalacja:** `setup-backups.sh` (jak w abcwspinania) uruchamiany przez każdy Deploy — rclone, skrypt,
 rotacja logu, wpis crona, katalogi. Ręcznie, raz na serwer: `rclone.conf` i `HEALTHCHECK_URL`
