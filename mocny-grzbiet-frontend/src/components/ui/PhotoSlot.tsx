@@ -13,6 +13,12 @@ interface PhotoSlotProps {
   loading?: 'lazy' | 'eager'
   /** The faint logo on the placeholder. Off where a headline already sits on top of the slot. */
   monogram?: boolean
+  /**
+   * Extra classes for the photo itself, replacing the default dimming (`brightness-90`). The hero
+   * uses it to show the photo at full brightness and to lift Kacper's face above the headline on
+   * portrait screens.
+   */
+  imageClassName?: string
 }
 
 /**
@@ -21,7 +27,7 @@ interface PhotoSlotProps {
  * Every slot also has to look finished without a photo (a slot with no file yet, or a file that fails
  * to load): a deep gradient with the faint logo, instead of a broken-image icon.
  */
-export function PhotoSlot({ src, alt, className, shade = false, loading = 'lazy', monogram = true }: PhotoSlotProps) {
+export function PhotoSlot({ src, alt, className, shade = false, loading = 'lazy', monogram = true, imageClassName = 'brightness-90' }: PhotoSlotProps) {
   const [failed, setFailed] = useState(false)
   const showPhoto = src && !failed
 
@@ -34,7 +40,7 @@ export function PhotoSlot({ src, alt, className, shade = false, loading = 'lazy'
           loading={loading}
           decoding="async"
           onError={() => setFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover grayscale contrast-125 brightness-90"
+          className={clsx('absolute inset-0 h-full w-full object-cover grayscale contrast-125', imageClassName)}
         />
       ) : (
         // Decoration, not a stand-in photo: announcing it with the photo's description would tell a

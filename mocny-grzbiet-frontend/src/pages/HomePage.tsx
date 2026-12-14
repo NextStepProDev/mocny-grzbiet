@@ -58,10 +58,28 @@ export function HomePage() {
 
       {/* Hero — full screen, the photo carries the page; the navbar floats over it. */}
       <section className="relative flex min-h-[100svh] items-end overflow-hidden">
-        <PhotoSlot src={HOME_PHOTOS.hero} alt={t('home.heroPhotoAlt')} loading="eager" shade monogram={false} className="!absolute inset-0" />
+        {/* On a portrait screen (phone, tablet held upright) the portrait photo fits the screen height,
+            which put Kacper's face right under the headline. There it is drawn 140% tall and anchored
+            to the bottom, so the white wall above him is what gets cropped and the face lands in the
+            upper half. A short screen (iPhone SE, 667 px) leaves only ~100 px above the kicker, hence
+            160% there. Measured 2026-12-14: the face sits above the kicker at 375×667, 390×844,
+            430×932 and 768×1024; at 360×640 only its centre does, the chin meets the kicker. Landscape
+            keeps the full-width photo. Full brightness everywhere: dimmed, the photo read as washed
+            out (Mateusz, 14.12.2026). */}
+        <PhotoSlot
+          src={HOME_PHOTOS.hero}
+          alt={t('home.heroPhotoAlt')}
+          loading="eager"
+          shade
+          monogram={false}
+          className="!absolute inset-0"
+          imageClassName="portrait:top-auto portrait:h-[140%] [@media(orientation:portrait)_and_(max-height:700px)]:h-[160%]"
+        />
         {/* The studio photos are bright (white walls), and the shade only darkens the bottom. Without
-            this, the floating navbar and the kicker sat light-on-light: "Grzbiet" all but vanished. */}
-        <div aria-hidden="true" className="absolute inset-0 bg-surface-950/35" />
+            this, the floating navbar and the kicker sat light-on-light: "Grzbiet" all but vanished.
+            20%, not the earlier 35%: together with the top gradient that still keeps the navbar
+            readable, and the photo no longer looks veiled. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-surface-950/20" />
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-surface-950/85 to-transparent" />
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20 lg:px-8">
           <p className="kicker animate-rise">{t('home.kicker')}</p>
