@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { Modal } from './Modal'
 
@@ -70,6 +70,17 @@ describe('Modal nesting', () => {
  * a threshold closes the dialog, a short pull springs back, and the close button stays a button.
  */
 describe('Modal sheet drag', () => {
+  // The sheet is a phone layout. Newer jsdom ships its own matchMedia and reports a 1024px window,
+  // which counts as the desktop card (no drag), so pin a phone viewport instead of relying on the default.
+  let originalMatchMedia: typeof window.matchMedia
+  beforeEach(() => {
+    originalMatchMedia = window.matchMedia
+    window.matchMedia = ((query: string) => ({ matches: false, media: query })) as unknown as typeof window.matchMedia
+  })
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia
+  })
+
   const header = () => screen.getByRole('heading', { name: 'Szablon' }).parentElement!.parentElement!
 
   function drag(from: Element, dy: number, pointerType = 'touch') {
