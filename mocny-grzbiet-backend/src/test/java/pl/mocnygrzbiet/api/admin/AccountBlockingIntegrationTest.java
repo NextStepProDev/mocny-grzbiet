@@ -12,6 +12,7 @@ import pl.mocnygrzbiet.infrastructure.mail.AuthMailService;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
@@ -143,6 +144,23 @@ class AccountBlockingIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isConflict());
         mockMvc.perform(post("/api/admin/users/" + other + "/block").header("Authorization", "Bearer " + admin))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void shouldNotLetAPlainAdminBlockTheSuperAdmin() throws Exception {
+        // A developer gets the admin role from the coach, but the coach's own account (the super-admin
+        // from ADMIN_EMAIL, here admin@mocnygrzbiet.test) must stay out of that role's reach: a block
+        // would lock the owner out of his own app. adminToken() is a plain admin, not the super-admin.
+        String plainAdmin = adminToken();
+        String superAdmin = createUserAndGetToken("admin@mocnygrzbiet.test", "Env", "Admin", UserRole.ADMIN);
+        UUID superAdminId = userRepository.findByEmail("admin@mocnygrzbiet.test").orElseThrow().getId();
+
+        mockMvc.perform(post("/api/admin/users/" + superAdminId + "/block").header("Authorization", "Bearer " + plainAdmin))
+                .andExpect(status().isConflict());
+
+        assertThat(userRepository.findById(superAdminId).orElseThrow().isBlocked()).isFalse();
+        mockMvc.perform(get("/api/user/me").header("Authorization", "Bearer " + superAdmin))
+                .andExpect(status().isOk());
     }
 
     @Test
