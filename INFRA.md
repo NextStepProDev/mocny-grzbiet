@@ -119,7 +119,7 @@ pomijany, więc skrypt działa i bez niego.
   zerwanym połączeniu z `auth.docker.io`, a jedyny widoczny komunikat mówił o brakującym SARIF-ie.
   Strażnik nazywa **plik tego joba** (skan Postgresa ma własny). `upload-artifact` tej wady nie ma —
   przy braku plików domyślnie tylko ostrzega
-- `deploy.yml`: ręczny trigger → SSH → `docker compose pull && up -d` → health backendu → smoke test pod `vars.SITE_URL`
+- `deploy.yml`: ręczny trigger → SSH → `docker compose pull && up -d` → health backendu → smoke test i test SEO pod `vars.SITE_URL`, odpalane **na serwerze** (`curl --resolve` na 127.0.0.1) — Bot Fight Mode w Cloudflare odpowiada 403 na `curl` z runnera GitHuba, więc test z zewnątrz robiłby czerwony Deploy zdrowej wersji
   (poprawki przeniesione z Fire Academy, PR #156, 31.10.2026 — przed pierwszym wdrożeniem):
   - **Przed** `pull` kasuje stare obrazy aplikacji. Fire uzbierało ich 22 GB, bo każdy deploy zostawiał swój obraz na dysku. Przed, a nie po: pull przerwany pełnym dyskiem kończy deploy na czerwono, zanim jakiekolwiek późniejsze sprzątanie ruszy (tak padło anovastudio przy 99%).
   - Zostaje to, czego używa kontener, plus **dwa najnowsze obrazy na repozytorium** (bieżący i poprzedni, do szybkiego powrotu). Z nowym pullem to najwyżej trzy na dysku.
