@@ -103,7 +103,8 @@ export function AdminToolTiles() {
               onPointerMove={followPointer}
               className="tool-tile group flex h-full items-center gap-3 rounded-2xl p-4 sm:flex-col sm:items-start sm:gap-5 sm:p-5"
             >
-              <span aria-hidden="true" className="tool-tile-sheen" />
+              <span aria-hidden="true" className="tool-tile-reach" />
+              <span aria-hidden="true" className="tool-tile-clip"><span className="tool-tile-sheen" /></span>
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-white/[0.16] to-white/[0.02] shadow-[inset_0_1px_0_rgb(255_255_255/0.15)] ring-1 ring-white/10">
                 <tile.icon aria-hidden="true" className="h-5 w-5 text-surface-300 transition-colors group-hover:text-white" />
               </span>
