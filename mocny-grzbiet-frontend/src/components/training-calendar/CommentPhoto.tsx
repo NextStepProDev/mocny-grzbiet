@@ -66,7 +66,7 @@ export function CommentPhoto({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="block overflow-hidden rounded-lg border border-surface-700 transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="block rounded-lg border border-surface-700 transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-500"
           title={t('comments.photoOpen')}
         >
           <img
@@ -74,7 +74,7 @@ export function CommentPhoto({
             width={photo.width}
             height={photo.height}
             alt={t('comments.photoAlt')}
-            className="max-h-44 w-auto object-cover"
+            className="max-h-44 w-auto rounded-[7px] object-cover"
           />
         </button>
       ) : photoQuery.isError ? (

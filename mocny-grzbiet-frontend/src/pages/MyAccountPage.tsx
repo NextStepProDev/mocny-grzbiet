@@ -154,7 +154,7 @@ function AccountTile({ to, icon, title, description, count, countLabel, next, ct
   return (
     <Link
       to={to}
-      className="group grain relative block overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(120%_120%_at_0%_0%,#333_0%,#1b1b1b_60%)] p-6 sm:p-8 shadow-glow transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="group grain relative block rounded-3xl after:rounded-[inherit] border border-white/10 bg-[radial-gradient(120%_120%_at_0%_0%,#333_0%,#1b1b1b_60%)] p-6 sm:p-8 shadow-glow transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
       <div className="relative z-10">
         <div className="flex items-start justify-between gap-3">
